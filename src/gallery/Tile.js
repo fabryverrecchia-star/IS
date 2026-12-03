@@ -139,6 +139,15 @@ export class Tile {
         this.ready = true
         this._videoCanvas.width = video.videoWidth || 1
         this._videoCanvas.height = video.videoHeight || 1
+        // update() only redraws the canvas once the video is actually
+        // playing — autoplay can take a beat to kick in after this fires,
+        // which left the canvas blank for that gap. 'loadeddata' already
+        // guarantees a decoded frame is sitting there (HAVE_CURRENT_DATA),
+        // so draw it immediately rather than waiting on playback.
+        if (video.videoWidth) {
+          this._videoCtx.drawImage(video, 0, 0, this._videoCanvas.width, this._videoCanvas.height)
+          tex.needsUpdate = true
+        }
         onAssetReady && onAssetReady(this)
       }
       video.addEventListener('loadeddata', markReady, { once: true })
