@@ -80,7 +80,14 @@ export class StatementView {
       word.style.opacity = String(DIM_OPACITY + (1 - DIM_OPACITY) * t)
     })
 
-    const colorT = clamp((this.progress - REVEAL_END_FRACTION) / (1 - REVEAL_END_FRACTION), 0, 1)
+    // The color crossfade uses the RAW target, not the damped value above:
+    // it has to land on pure black by targetProgress === 1 (the exact
+    // instant this section's bottom edge reaches the viewport top and the
+    // Journal's own — undamped — black background takes over). Driving it
+    // off the damped progress instead left it lagging a fast scroll, so it
+    // was still mid-gray at that exact instant — a visible jump straight
+    // to black rather than the smooth fade this is supposed to be.
+    const colorT = clamp((targetProgress - REVEAL_END_FRACTION) / (1 - REVEAL_END_FRACTION), 0, 1)
     this.root.style.setProperty('--bg', lerpColor(LIGHT_BG, DARK_BG, colorT))
     this.root.style.setProperty('--fg', lerpColor(LIGHT_FG, DARK_FG, colorT))
   }

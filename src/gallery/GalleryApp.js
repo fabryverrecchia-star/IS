@@ -373,6 +373,12 @@ export class GalleryApp {
     this._activeInfoPage.classList.remove('is-visible')
     document.body.classList.remove('info-page-open')
     this._activeInfoPage = null
+    // The nav that opens these only ever shows in full-text mode (see
+    // .site-nav in style.css), so closing one always left the grid/home
+    // behind it. Its "← Selected Works" label promises exactly that grid,
+    // same as the project page's own back link — so it has to actually
+    // get there, not just drop back into whichever mode was showing.
+    if (this.viewMode === 'fulltext' && !this._modeSwitching) this._exitFulltextToGrid()
   }
 
   // Toggles the header button between the two view modes: the hybrid
