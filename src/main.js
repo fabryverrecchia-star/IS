@@ -46,7 +46,7 @@ applySiteSettings(siteSettings)
 // slight rotation, clamped so it stays fully on-screen, reading as a loose
 // stack of photos dropped in the middle of the page rather than a scatter.
 function computeScatterLayout(count, viewportWidth, viewportHeight) {
-  const cellWidth = Math.min(Math.max(viewportWidth * 0.09, 84), 160)
+  const cellWidth = Math.min(Math.max(viewportWidth * 0.13, 110), 210)
   const cellHeight = cellWidth * 1.2
   const cx = viewportWidth / 2
   const cy = viewportHeight / 2
@@ -54,8 +54,8 @@ function computeScatterLayout(count, viewportWidth, viewportHeight) {
 
   const positions = []
   for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 1.2
-    const radius = Math.min(viewportWidth, viewportHeight) * (0.03 + Math.random() * 0.09)
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 1.0
+    const radius = Math.min(viewportWidth, viewportHeight) * (0.015 + Math.random() * 0.045)
     const x = Math.min(
       Math.max(cx + Math.cos(angle) * radius, cellWidth / 2 + margin),
       viewportWidth - cellWidth / 2 - margin
@@ -64,7 +64,11 @@ function computeScatterLayout(count, viewportWidth, viewportHeight) {
       Math.max(cy + Math.sin(angle) * radius, cellHeight / 2 + margin),
       viewportHeight - cellHeight / 2 - margin
     )
-    positions.push({ x, y, width: cellWidth, height: cellHeight, rotation: (Math.random() - 0.5) * 16 })
+    // A narrower spread than before (slight rotation only) — enough to
+    // read as a loosely dropped pile, not so much it looks sloppy, and
+    // deliberately never exactly 0° so it never reads as a perfectly
+    // aligned, machine-stacked deck.
+    positions.push({ x, y, width: cellWidth, height: cellHeight, rotation: (Math.random() - 0.5) * 10 })
   }
   return positions
 }
