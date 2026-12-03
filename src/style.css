@@ -143,9 +143,10 @@ body.is-drag-scrolling {
 /* Centered independently of the header's own flex flow (logo/subtitle
    left, the view toggle pushed right via margin-left: auto) — absolute
    positioning against .site-header's fixed box is simpler than turning
-   the whole header into a 3-column grid for this one element. Stays
-   visible across both the grid and full-text view modes, unlike the logo/
-   subtitle (see body.overview-active above). */
+   the whole header into a 3-column grid for this one element. Only
+   shown in full-text (list) mode, fading in at the same moment the
+   logo/subtitle fade out (see body.overview-active above) — the header
+   swaps from branding to site nav rather than showing both at once. */
 .site-nav {
   position: absolute;
   left: 50%;
@@ -153,6 +154,13 @@ body.is-drag-scrolling {
   transform: translate(-50%, -50%);
   display: flex;
   gap: clamp(16px, 3vw, 40px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+body.overview-active .site-nav {
+  opacity: 1;
   pointer-events: auto;
 }
 
