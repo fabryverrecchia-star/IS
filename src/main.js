@@ -22,14 +22,31 @@ function applySiteSettings(settings) {
   if (settings.arenaUrl) document.getElementById('footer-arena-link').href = settings.arenaUrl
   document.getElementById('footer-copyright').textContent = settings.footerCopyright
   document.getElementById('footer-edition').textContent = settings.footerEdition
+
+  // Contact info page (see index.html's #info-contact) — Instagram/Are.na
+  // only show up there once a real URL exists, rather than the footer's
+  // always-visible-with-a-dead-href fallback.
+  document.getElementById('info-contact-email').href = `mailto:${settings.contactEmail}`
+  document.getElementById('info-contact-email').textContent = settings.contactEmail
+  const infoInstagram = document.getElementById('info-contact-instagram')
+  if (settings.instagramUrl) {
+    infoInstagram.href = settings.instagramUrl
+    infoInstagram.hidden = false
+  }
+  const infoArena = document.getElementById('info-contact-arena')
+  if (settings.arenaUrl) {
+    infoArena.href = settings.arenaUrl
+    infoArena.hidden = false
+  }
 }
 applySiteSettings(siteSettings)
 
-// Small preview tiles scattered loosely around the viewport (not a tidy
-// grid) — each gets a random angle/radius from screen center plus a
-// slight rotation, clamped so it stays fully on-screen.
+// Small preview tiles piled tightly around screen center (not scattered to
+// the edges) — each gets a small random offset/angle from the middle plus a
+// slight rotation, clamped so it stays fully on-screen, reading as a loose
+// stack of photos dropped in the middle of the page rather than a scatter.
 function computeScatterLayout(count, viewportWidth, viewportHeight) {
-  const cellWidth = Math.min(Math.max(viewportWidth * 0.055, 48), 86)
+  const cellWidth = Math.min(Math.max(viewportWidth * 0.09, 84), 160)
   const cellHeight = cellWidth * 1.2
   const cx = viewportWidth / 2
   const cy = viewportHeight / 2
@@ -37,18 +54,17 @@ function computeScatterLayout(count, viewportWidth, viewportHeight) {
 
   const positions = []
   for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 1.6
-    const radiusX = viewportWidth * (0.16 + Math.random() * 0.24)
-    const radiusY = viewportHeight * (0.12 + Math.random() * 0.26)
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 1.2
+    const radius = Math.min(viewportWidth, viewportHeight) * (0.03 + Math.random() * 0.09)
     const x = Math.min(
-      Math.max(cx + Math.cos(angle) * radiusX, cellWidth / 2 + margin),
+      Math.max(cx + Math.cos(angle) * radius, cellWidth / 2 + margin),
       viewportWidth - cellWidth / 2 - margin
     )
     const y = Math.min(
-      Math.max(cy + Math.sin(angle) * radiusY, cellHeight / 2 + margin),
+      Math.max(cy + Math.sin(angle) * radius, cellHeight / 2 + margin),
       viewportHeight - cellHeight / 2 - margin
     )
-    positions.push({ x, y, width: cellWidth, height: cellHeight, rotation: (Math.random() - 0.5) * 14 })
+    positions.push({ x, y, width: cellWidth, height: cellHeight, rotation: (Math.random() - 0.5) * 16 })
   }
   return positions
 }

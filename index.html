@@ -18,6 +18,12 @@
       <header class="site-header">
         <img class="site-mark" src="/logo-picto.svg" alt="Ismael Nebchi" />
         <span class="site-subtitle" id="site-subtitle">Selected&nbsp;Works</span>
+        <nav class="site-nav" id="site-nav">
+          <button type="button" data-info="about">About</button>
+          <button type="button" data-info="studio">Studio</button>
+          <button type="button" data-info="contact">Contact</button>
+          <button type="button" data-info="press">Press</button>
+        </nav>
         <button class="overview-toggle" id="overview-toggle" type="button" aria-label="Changer de vue" data-mode="grid">
           <span class="overview-toggle-icon overview-toggle-icon--grid">
             <span></span><span></span><span></span><span></span>
@@ -37,6 +43,83 @@
         <div class="fulltext-list" id="fulltext-list"></div>
       </div>
 
+    </div>
+
+    <!-- Static content pages opened from the header nav (see
+         GalleryApp._bindInfoPages) — no WebGL hero, just a title and a
+         column of body text, in the same fixed-overlay pattern as
+         .project-page/.journal-detail. Placeholder copy, written to match
+         the site's tone — meant to be replaced with Ismael's own text. -->
+    <div class="info-page" id="info-about" aria-hidden="true">
+      <div class="info-page-inner">
+        <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
+        <h2 class="info-page-title">About</h2>
+        <div class="info-page-body">
+          <p>
+            Ismael Nebchi est photographe, basé à Paris. Son travail se construit entre mode, portrait
+            et image de marque, avec une attention particulière portée à la lumière, au cadrage et au
+            détail qui fait tenir une image.
+          </p>
+          <p>
+            Il collabore avec des maisons, des magazines et des marques pour des campagnes, des
+            éditoriaux et des projets sur mesure, du concept à la livraison finale.
+          </p>
+          <p>
+            Chaque commande est abordée comme un sujet à part entière — une direction artistique
+            propre, pensée avec le client plutôt qu'appliquée telle quelle.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-page" id="info-studio" aria-hidden="true">
+      <div class="info-page-inner">
+        <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
+        <h2 class="info-page-title">Studio</h2>
+        <div class="info-page-body">
+          <p>
+            Le studio accompagne les marques et les maisons sur l'ensemble d'un projet image :
+            direction artistique, production, prise de vue (studio ou extérieur), post-production.
+          </p>
+          <p>
+            Chaque collaboration démarre par un brief partagé — univers, références, contraintes —
+            pour construire une direction claire avant la prise de vue. Suivent le repérage ou
+            l'installation studio, le shooting, puis la sélection et le traitement des images.
+          </p>
+          <p>
+            Disponible pour des missions ponctuelles comme pour des collaborations suivies dans la
+            durée.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-page" id="info-contact" aria-hidden="true">
+      <div class="info-page-inner">
+        <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
+        <h2 class="info-page-title">Contact</h2>
+        <div class="info-page-body">
+          <p>
+            Pour toute demande de collaboration, de booking ou simplement pour échanger sur un
+            projet, le plus simple est d'écrire directement.
+          </p>
+          <div class="info-page-contact-links">
+            <a href="mailto:hello@ismaelnebchi.com" id="info-contact-email">hello@ismaelnebchi.com</a>
+            <a href="#app" id="info-contact-instagram" target="_blank" rel="noopener" hidden>Instagram</a>
+            <a href="#app" id="info-contact-arena" target="_blank" rel="noopener" hidden>Are.na</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-page" id="info-press" aria-hidden="true">
+      <div class="info-page-inner">
+        <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
+        <h2 class="info-page-title">Press</h2>
+        <div class="info-page-body">
+          <p>Les parutions, collaborations et mentions presse seront prochainement réunies ici.</p>
+        </div>
+      </div>
     </div>
 
     <div class="fulltext-preview" id="fulltext-preview" aria-hidden="true">
@@ -147,10 +230,6 @@
       <div class="footer-bottom">
         <span id="footer-copyright">© 2026 Ismael Nebchi. Tous droits réservés.</span>
         <span id="footer-edition">Édition N°01 — Galerie</span>
-      </div>
-
-      <div class="footer-wordmark">
-        <img src="/footer-wordmark.svg" alt="Ismael Nebchi" />
       </div>
     </footer>
 

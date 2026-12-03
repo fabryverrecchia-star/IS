@@ -45,6 +45,8 @@ export class GalleryApp {
     this._openedFromFulltext = false
     this._modeSwitching = false
     this.overviewToggle = document.getElementById('overview-toggle')
+    this.siteNav = document.getElementById('site-nav')
+    this._activeInfoPage = null
     this.fulltextView = document.getElementById('fulltext-view')
     this.fulltextList = document.getElementById('fulltext-list')
     this.fulltextPreview = document.getElementById('fulltext-preview')
@@ -321,7 +323,14 @@ export class GalleryApp {
       if (e.key !== 'Escape') return
       if (this.detailView.state === 'project') this.projectPage.close()
       else if (this.detailView.state === 'opening') this.detailView.close()
+      else if (this._activeInfoPage) this._closeInfoPage()
     }
+    this._onInfoNavClick = (e) => {
+      const btn = e.target.closest('[data-info]')
+      if (!btn) return
+      this._openInfoPage(btn.dataset.info)
+    }
+    this._onInfoCloseClick = () => this._closeInfoPage()
 
     window.addEventListener('resize', this._onResize)
     window.addEventListener('pointermove', this._onPointerMove, { passive: true })
@@ -337,6 +346,31 @@ export class GalleryApp {
     this.fulltextList.addEventListener('pointerover', this._onFulltextOver)
     this.fulltextList.addEventListener('pointerleave', this._onFulltextLeave)
     this.fulltextList.addEventListener('pointermove', this._onFulltextMove)
+    this.siteNav.addEventListener('click', this._onInfoNavClick)
+    this.infoCloseButtons = document.querySelectorAll('.info-page-close')
+    this.infoCloseButtons.forEach((btn) => btn.addEventListener('click', this._onInfoCloseClick))
+  }
+
+  // Opens one of the static header-nav pages (About/Studio/Contact/Press —
+  // see index.html's .info-page markup), closing whichever was open before
+  // since only one is ever shown at a time.
+  _openInfoPage(key) {
+    const page = document.getElementById(`info-${key}`)
+    if (!page) return
+    if (this._activeInfoPage) this._activeInfoPage.classList.remove('is-visible')
+    page.scrollTop = 0
+    page.setAttribute('aria-hidden', 'false')
+    page.classList.add('is-visible')
+    document.body.classList.add('info-page-open')
+    this._activeInfoPage = page
+  }
+
+  _closeInfoPage() {
+    if (!this._activeInfoPage) return
+    this._activeInfoPage.setAttribute('aria-hidden', 'true')
+    this._activeInfoPage.classList.remove('is-visible')
+    document.body.classList.remove('info-page-open')
+    this._activeInfoPage = null
   }
 
   // Toggles the header button between the two view modes: the hybrid
@@ -810,6 +844,8 @@ export class GalleryApp {
     this.fulltextList.removeEventListener('pointerover', this._onFulltextOver)
     this.fulltextList.removeEventListener('pointerleave', this._onFulltextLeave)
     this.fulltextList.removeEventListener('pointermove', this._onFulltextMove)
+    this.siteNav.removeEventListener('click', this._onInfoNavClick)
+    this.infoCloseButtons.forEach((btn) => btn.removeEventListener('click', this._onInfoCloseClick))
     this.detailView.dispose()
     this.journal.dispose()
     this.tiles.forEach((t) => t.dispose())

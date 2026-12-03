@@ -140,6 +140,59 @@ body.is-drag-scrolling {
   transition: opacity 0.3s ease;
 }
 
+/* Centered independently of the header's own flex flow (logo/subtitle
+   left, the view toggle pushed right via margin-left: auto) — absolute
+   positioning against .site-header's fixed box is simpler than turning
+   the whole header into a 3-column grid for this one element. Stays
+   visible across both the grid and full-text view modes, unlike the logo/
+   subtitle (see body.overview-active above). */
+.site-nav {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: clamp(16px, 3vw, 40px);
+  pointer-events: auto;
+}
+
+.site-nav button {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  padding: 4px 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg);
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease, opacity 0.3s ease;
+}
+
+.site-nav button:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+@media (max-width: 700px) {
+  .site-nav {
+    gap: 14px;
+  }
+
+  .site-nav button {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 460px) {
+  .site-nav {
+    display: none;
+  }
+}
+
 /* View-mode toggle — switches between the gallery grid and the full-text
    title list (see GalleryApp.toggleViewMode). Icon shown reflects where
    the click leads, not the current mode: three left-aligned lines of
@@ -775,12 +828,12 @@ body.project-page-open {
   pointer-events: none;
 }
 
-/* Tiles sit scattered loosely around the viewport from the start (see
+/* Tiles sit in a tight, centered pile from the start (see
    computeScatterLayout in main.js) — no position animation for this
    part. Each one instead reveals its own content with a bottom-to-top
    wipe, on an independent timer unrelated to real load progress (just an
    entrance flourish), then — once loading actually finishes — grows
-   from its scattered spot into the real gallery's actual cell positions
+   from its piled spot into the real gallery's actual cell positions
    (computeGalleryLayout) and straightens out, so the reveal reads as the
    preview scaling up into the page rather than a cut between them.
    Random z-index per tile (set in main.js) interleaves some tiles in
@@ -854,7 +907,7 @@ body.project-page-open {
   left: 50%;
   z-index: 5;
   transform: translate(-50%, -50%);
-  width: min(640px, 78vw);
+  width: min(300px, 42vw);
   transition: opacity 0.4s ease;
 }
 
@@ -1001,6 +1054,107 @@ body.project-page-open {
   font-weight: 400;
   letter-spacing: 0.01em;
   color: var(--fg);
+}
+
+/* --- info pages (About / Studio / Contact / Press, opened from the
+   header nav — see GalleryApp._bindInfoPages) ---
+   Simple static content overlays: a title and a column of body text, no
+   WebGL hero or hand-off. Sits above the gallery canvas but below
+   .site-header (z-index 5) deliberately — unlike .project-page, the
+   header nav stays usable while one of these is open, so switching
+   straight from About to Contact doesn't need a close-then-reopen
+   round trip. .info-page-inner's top padding clears the header. */
+.info-page {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: var(--bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.info-page.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+body.info-page-open {
+  overflow: hidden;
+}
+
+/* In normal flow (not position: fixed) rather than pinned over the
+   header like .project-back — .site-header stays visible and usable
+   above these pages (see .info-page's z-index), so a fixed top-left
+   button here would sit right on top of the logo. */
+.info-page-close {
+  display: inline-block;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  padding: 4px 0;
+  margin-bottom: clamp(48px, 7vw, 88px);
+  transition: opacity 0.2s ease;
+}
+
+.info-page-close:hover {
+  opacity: 0.6;
+}
+
+.info-page-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(100px, 14vw, 160px) clamp(20px, 6vw, 64px) clamp(80px, 10vw, 140px);
+}
+
+.info-page-title {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0 0 clamp(32px, 5vw, 56px);
+}
+
+.info-page-body p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--fg);
+  margin: 0 0 1.4em;
+}
+
+.info-page-body p:last-child {
+  margin-bottom: 0;
+}
+
+.info-page-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: clamp(28px, 4vw, 44px);
+}
+
+.info-page-contact-links a {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  transition: color 0.2s ease;
+}
+
+.info-page-contact-links a:hover {
+  color: var(--accent);
 }
 
 /* --- journal detail (click-through panel, see JournalView.openDetail) ---
@@ -1214,8 +1368,7 @@ body.journal-detail-open {
   background: var(--bg);
   color: var(--fg);
   border-top: 1px solid rgba(20, 20, 15, 0.12);
-  padding: clamp(48px, 8vw, 96px) clamp(20px, 6vw, 64px) 0;
-  overflow: hidden;
+  padding: clamp(48px, 8vw, 96px) clamp(20px, 6vw, 64px) clamp(24px, 4vw, 40px);
 }
 
 .footer-nav {
@@ -1255,22 +1408,6 @@ body.journal-detail-open {
   color: var(--fg-dim);
 }
 
-/* Oversized wordmark, centered, deliberately cropped at the footer's
-   bottom edge (overflow: hidden on .site-footer + translateY push) —
-   an editorial "bleed" treatment rather than a contained logo. */
-.footer-wordmark {
-  display: flex;
-  justify-content: center;
-}
-
-.footer-wordmark img {
-  display: block;
-  width: clamp(340px, 88vw, 1320px);
-  height: auto;
-  transform: translateY(6%);
-  pointer-events: none;
-}
-
 @media (max-width: 560px) {
   .site-subtitle {
     display: none;
@@ -1278,9 +1415,5 @@ body.journal-detail-open {
 
   .footer-nav {
     gap: 20px 28px;
-  }
-
-  .footer-wordmark img {
-    width: 94vw;
   }
 }

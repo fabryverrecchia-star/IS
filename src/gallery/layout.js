@@ -38,12 +38,12 @@ const LANDSCAPE_SPAN_THRESHOLD = 1.2
 export function computeGalleryLayout(items, viewportWidth, viewportHeight) {
   const columns = getColumnCount(viewportWidth)
 
-  // Gutter/rowGap match the side margins exactly — the space between two
-  // projects reads the same as the space between a project and the edge of
-  // the page, rather than a noticeably tighter in-grid rhythm.
+  // Side margins stay generous (page edge breathing room), but the gutter
+  // between tiles themselves is deliberately tighter — a dense mosaic
+  // rhythm rather than matching the page margin 1:1.
   const sideMargin = viewportWidth >= 820 ? viewportWidth * 0.07 : 24
-  const gutter = sideMargin
-  const rowGap = sideMargin
+  const gutter = viewportWidth >= 820 ? viewportWidth * 0.022 : 10
+  const rowGap = gutter
 
   const usableWidth = viewportWidth - sideMargin * 2 - gutter * (columns - 1)
   const columnWidth = usableWidth / columns
@@ -84,12 +84,12 @@ export function computeGalleryLayout(items, viewportWidth, viewportHeight) {
     // slack that frees up — both seeded by the item's own index. Spanned
     // (wide) items get only a token amount of shrink — the point of the
     // span is to give them real presence, not to immediately give it back.
-    const jitterRange = span > 1 ? 0.06 : 0.18
+    const jitterRange = span > 1 ? 0.03 : 0.08
     const widthJitter = 1 - jitterRange + seededRandom(index * 12.9898) * jitterRange
     const cellWidth = columns === 1 ? slotWidth : slotWidth * widthJitter
     const freeSpace = slotWidth - cellWidth
     const offsetX = (seededRandom(index * 78.233 + 1) - 0.5) * freeSpace
-    const extraGap = seededRandom(index * 37.719 + 2) * rowGap * 0.6
+    const extraGap = seededRandom(index * 37.719 + 2) * rowGap * 0.3
 
     const cellHeight = cellWidth / item.aspect
     const colLeft = sideMargin + col * (columnWidth + gutter)
