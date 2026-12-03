@@ -3,6 +3,7 @@
   --bg: #ffffff;
   --fg: #14140f;
   --fg-dim: rgba(20, 20, 15, 0.55);
+  --divider: rgba(20, 20, 15, 0.12);
   --accent: #ff5b3a;
 }
 
@@ -940,6 +941,57 @@ body.project-page-open {
   opacity: 0;
 }
 
+/* --- statement (scroll-revealed lines between the gallery and the
+   Journal, see StatementView.js) ---
+   --bg/--fg are re-declared locally and driven directly by JS (plain
+   rgb() strings, not CSS transitions — tracks the scroll position 1:1,
+   same reasoning as the gallery's own scroll-driven values elsewhere)
+   rather than reading the global tokens, since this section's whole job
+   is to crossfade them from the site's light palette to the Journal's
+   dark one. Sticky-pinned for the section's own extra height so the
+   words can reveal while the page holds still, then releases into the
+   Journal once done. */
+.statement {
+  position: relative;
+  z-index: 2;
+  min-height: 240vh;
+  background: var(--bg);
+}
+
+.statement-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(24px, 8vw, 140px);
+}
+
+.statement-inner {
+  max-width: 920px;
+}
+
+.statement-line {
+  margin: 0 0 clamp(28px, 4vw, 48px);
+  font-size: clamp(24px, 3.4vw, 42px);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.statement-line:last-child {
+  margin-bottom: 0;
+}
+
+/* Opacity set per-word, per-frame from StatementView.update() — no
+   transition here, same reasoning as .journal-card's per-frame clip-path:
+   it has to track the scroll position exactly, not ease toward it. */
+.statement-word {
+  opacity: 0.16;
+}
+
 /* --- journal strip (demo "news" section, see JournalView.js) ---
    Sits in normal document flow below the gallery (z-index above the fixed
    WebGL canvas, same trick as .site-footer). .journal-sticky pins for
@@ -948,10 +1000,18 @@ body.project-page-open {
    has scrolled fully into view, handing scroll back to the page. No
    standalone heading block above it any more — the title lives inside the
    sticky row itself (see .journal-label), so the section starts right at
-   the gallery's edge instead of a tall gap before anything shows. */
+   the gallery's edge instead of a tall gap before anything shows.
+   A dark theme local to this section (and .journal-detail below) —
+   --bg/--fg/--fg-dim re-declared here so every rule below that already
+   reads var(--bg)/var(--fg) picks it up automatically; lands exactly on
+   the color .statement's own crossfade ends on, so there's no seam
+   between the two. */
 .journal {
   position: relative;
   z-index: 2;
+  --bg: #0a0a0a;
+  --fg: #f5f3ee;
+  --fg-dim: rgba(245, 243, 238, 0.6);
   background: var(--bg);
 }
 
@@ -1040,7 +1100,7 @@ body.project-page-open {
   width: var(--journal-card-width, 60vh);
   height: var(--journal-card-height, 45vh);
   overflow: hidden;
-  background: #eee;
+  background: #1a1a1a;
 }
 
 .journal-card-media img {
@@ -1181,6 +1241,13 @@ body.info-page-open {
   position: fixed;
   inset: 0;
   z-index: 50;
+  /* Same dark palette as .journal — re-declared here too since this
+     panel is a sibling in the DOM, not a descendant (see index.html),
+     so it doesn't inherit .journal's own override. */
+  --bg: #0a0a0a;
+  --fg: #f5f3ee;
+  --fg-dim: rgba(245, 243, 238, 0.6);
+  --divider: rgba(245, 243, 238, 0.14);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1224,7 +1291,7 @@ body.info-page-open {
   overflow-x: auto;
   overflow-y: hidden;
   display: flex;
-  background: #eee;
+  background: #1a1a1a;
   transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1252,7 +1319,7 @@ body.info-page-open {
   align-items: center;
   overflow-y: auto;
   background: var(--bg);
-  border-left: 1px solid rgba(20, 20, 15, 0.12);
+  border-left: 1px solid var(--divider);
 }
 
 .journal-detail-info-inner {
@@ -1287,7 +1354,7 @@ body.info-page-open {
 
 .journal-detail-meta {
   margin: 0 0 32px;
-  border-top: 1px solid rgba(20, 20, 15, 0.12);
+  border-top: 1px solid var(--divider);
 }
 
 .journal-detail-row {
@@ -1296,7 +1363,7 @@ body.info-page-open {
   align-items: baseline;
   gap: 16px;
   padding: 13px 0;
-  border-bottom: 1px solid rgba(20, 20, 15, 0.12);
+  border-bottom: 1px solid var(--divider);
 }
 
 .journal-detail-row dt {

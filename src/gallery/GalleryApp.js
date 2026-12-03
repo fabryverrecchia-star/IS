@@ -6,6 +6,7 @@ import { Tile } from './Tile.js'
 import { DetailView } from './DetailView.js'
 import { ProjectPage } from './ProjectPage.js'
 import { JournalView } from './JournalView.js'
+import { StatementView } from './StatementView.js'
 import { clamp, smoothstep, damp } from './math.js'
 
 const CAMERA_DISTANCE = 1000
@@ -91,6 +92,7 @@ export class GalleryApp {
       onNext: (tile, rect) => this._handleProjectNext(tile, rect),
     })
     this.journal = new JournalView({ items: journalItems, root: document.getElementById('journal') })
+    this.statement = new StatementView({ root: document.getElementById('statement') })
     this._bindEvents()
 
     // Safety net so the loader never hangs indefinitely on a slow asset.
@@ -737,6 +739,7 @@ export class GalleryApp {
     // into it now — see the toggleViewMode change dropping the old 3rd
     // mode), so it needs updating in either case, not just grid.
     this.journal.update(dt)
+    this.statement.update(dt)
 
     const speedFactor = clamp(Math.abs(velocity) * 0.00006, 0, 0.035)
     const targetScale = (1 - speedFactor) * (1 - this.modeRecede * MODE_RECEDE_SCALE)

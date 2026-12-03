@@ -166,6 +166,19 @@
       </div>
     </div>
 
+    <!-- Scroll-revealed statement between the gallery and the Journal —
+         three short lines about the work itself, each word dimmed until
+         the scroll passes it (see StatementView.js). Background/text
+         crossfade to the Journal's dark palette only in the section's
+         last stretch, landing exactly on the Journal's own black/white
+         scheme with no seam. Lines are built at runtime, not hand-coded
+         here, so each word can get its own span. -->
+    <section class="statement" id="statement">
+      <div class="statement-sticky">
+        <div class="statement-inner"></div>
+      </div>
+    </section>
+
     <!-- "Journal" strip — a demo news/updates section that appears once the
          main gallery has been scrolled through. Normal vertical scroll
          drives horizontal movement through the 6 cards (see JournalView.js)

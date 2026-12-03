@@ -1,0 +1,80 @@
+import { clamp, damp, lerp } from './math.js'
+
+// Three short lines about the work itself — research, studio, process —
+// sitting between the gallery and the Journal. Each word starts dim and
+// brightens as the section scrolls through its pinned range (see update()),
+// reading as the text "writing itself in" with the scroll rather than on a
+// timer. Placeholder editorial copy, meant to be replaced with Ismael's own.
+const LINES = [
+  'Chaque projet part d’une recherche — une idée, une référence, une couleur à pousser jusqu’au bout.',
+  'Le studio est un terrain d’essai autant que de production, pensé pour tester avant de figer.',
+  'Le process compte autant que le résultat : repérage, lumière, cadrage, puis la prise.',
+]
+
+const DIM_OPACITY = 0.16
+const PROGRESS_DAMP_LAMBDA = 8
+
+// Word reveal finishes by this fraction of the section's pinned scroll
+// range, leaving the rest for the crossfade into the Journal's dark
+// palette below — a short, deliberate transition right before the
+// Journal begins, rather than a long, lingering low-contrast middle
+// ground where both the background and the text are some shade of gray.
+const REVEAL_END_FRACTION = 0.7
+
+const LIGHT_BG = [255, 255, 255]
+const DARK_BG = [10, 10, 10]
+const LIGHT_FG = [20, 20, 15]
+const DARK_FG = [245, 243, 238]
+
+function lerpColor(a, b, t) {
+  const r = Math.round(lerp(a[0], b[0], t))
+  const g = Math.round(lerp(a[1], b[1], t))
+  const b2 = Math.round(lerp(a[2], b[2], t))
+  return `rgb(${r}, ${g}, ${b2})`
+}
+
+export class StatementView {
+  constructor({ root }) {
+    this.root = root
+    this.words = []
+    this.progress = 0
+
+    const inner = root.querySelector('.statement-inner')
+    LINES.forEach((line) => {
+      const p = document.createElement('p')
+      p.className = 'statement-line'
+      const tokens = line.split(' ')
+      tokens.forEach((word, i) => {
+        const span = document.createElement('span')
+        span.className = 'statement-word'
+        span.textContent = word + (i < tokens.length - 1 ? ' ' : '')
+        span.style.opacity = String(DIM_OPACITY)
+        p.appendChild(span)
+        this.words.push(span)
+      })
+      inner.appendChild(p)
+    })
+  }
+
+  // Same per-frame pattern as JournalView (see GalleryApp._update, which
+  // calls both unconditionally every frame) — damped rather than read
+  // straight off the raw scroll position so a single fast trackpad flick
+  // doesn't blast through the whole reveal in a couple of frames.
+  update(dt) {
+    const rect = this.root.getBoundingClientRect()
+    const scrollable = rect.height - window.innerHeight
+    const targetProgress = scrollable > 0 ? clamp(-rect.top / scrollable, 0, 1) : 0
+    this.progress = damp(this.progress, targetProgress, PROGRESS_DAMP_LAMBDA, dt)
+
+    const revealProgress = clamp(this.progress / REVEAL_END_FRACTION, 0, 1)
+    const n = this.words.length
+    this.words.forEach((word, i) => {
+      const t = clamp(revealProgress * n - i, 0, 1)
+      word.style.opacity = String(DIM_OPACITY + (1 - DIM_OPACITY) * t)
+    })
+
+    const colorT = clamp((this.progress - REVEAL_END_FRACTION) / (1 - REVEAL_END_FRACTION), 0, 1)
+    this.root.style.setProperty('--bg', lerpColor(LIGHT_BG, DARK_BG, colorT))
+    this.root.style.setProperty('--fg', lerpColor(LIGHT_FG, DARK_FG, colorT))
+  }
+}
