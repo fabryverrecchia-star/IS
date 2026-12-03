@@ -120,10 +120,14 @@ loaderTiles.forEach((tile, i) => {
   // scattered tiles overlap the centered wordmark.
   tile.style.zIndex = Math.random() < 0.5 ? 1 : 10
 
-  // Each tile reveals its own content with a bottom-to-top wipe, on a
-  // random delay — a decorative entrance independent of real load
-  // progress (that's tracked separately by the counter/wordmark fill).
-  tile.style.setProperty('--reveal-delay', `${Math.random() * 900}ms`)
+  // Each tile reveals its own content with a bottom-to-top wipe, one at
+  // a time in a clear cascade — a decorative entrance independent of
+  // real load progress (that's tracked separately by the counter/
+  // wordmark fill). A random delay here used to land several tiles'
+  // reveals on top of each other by chance, reading as a jumbled blob
+  // instead of a sequence; a fixed per-index stagger, wider than each
+  // tile's own reveal duration, guarantees they land one after another.
+  tile.style.setProperty('--reveal-delay', `${i * 220}ms`)
 })
 // Trigger the reveal on the next frame so the initial clipped state
 // actually paints first (otherwise there's nothing to transition from).

@@ -859,7 +859,7 @@ body.project-page-open {
   background: #eee;
   clip-path: inset(100% 0 0 0);
   transform: rotate(var(--rot, 0deg));
-  transition: clip-path 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--reveal-delay, 0s);
 }
 
