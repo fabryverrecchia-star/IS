@@ -115,7 +115,20 @@ export class Tile {
       video.appendChild(webmSource)
       video.appendChild(mp4Source)
 
-      const tex = new THREE.VideoTexture(video)
+      // Not a THREE.VideoTexture: uploading a <video> frame straight to a
+      // WebGL texture (texImage2D) visibly washes the color out in
+      // Chromium — measured against this exact file, the true skin tone
+      // (RGB ~188/124/107, matching both the source file's own signalstats
+      // and the plain <video> on ProjectPage) comes out ~226/190/180
+      // through VideoTexture, regardless of the texture's colorSpace
+      // setting. A plain 2D canvas drawImage()'d from the same <video>
+      // element reproduces the correct color exactly — the same path the
+      // browser already uses to paint <video> on screen — so each frame is
+      // drawn there first and the canvas itself uploaded as a CanvasTexture,
+      // sidestepping the video-upload path's color bug entirely.
+      this._videoCanvas = document.createElement('canvas')
+      this._videoCtx = this._videoCanvas.getContext('2d')
+      const tex = new THREE.CanvasTexture(this._videoCanvas)
       tex.colorSpace = THREE.SRGBColorSpace
       tex.minFilter = THREE.LinearFilter
       tex.magFilter = THREE.LinearFilter
@@ -124,6 +137,8 @@ export class Tile {
       const markReady = () => {
         if (this.ready) return
         this.ready = true
+        this._videoCanvas.width = video.videoWidth || 1
+        this._videoCanvas.height = video.videoHeight || 1
         onAssetReady && onAssetReady(this)
       }
       video.addEventListener('loadeddata', markReady, { once: true })
@@ -188,6 +203,13 @@ export class Tile {
   }
 
   update(dt, elapsed) {
+    // Only draws while actually playing (setVideoPlaying pauses it once
+    // off-screen) — no point re-uploading a frame that hasn't changed.
+    if (this.video && !this.video.paused && this.video.readyState >= 2) {
+      this._videoCtx.drawImage(this.video, 0, 0, this._videoCanvas.width, this._videoCanvas.height)
+      this.uniforms.uMap.value.needsUpdate = true
+    }
+
     this.hoverStrength = damp(this.hoverStrength, this.hoverTarget, 10, dt)
     this.hoverPoint.x = damp(this.hoverPoint.x, this.hoverPointTarget.x, 10, dt)
     this.hoverPoint.y = damp(this.hoverPoint.y, this.hoverPointTarget.y, 10, dt)
