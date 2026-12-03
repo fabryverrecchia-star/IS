@@ -948,35 +948,32 @@ body.project-page-open {
    same reasoning as the gallery's own scroll-driven values elsewhere)
    rather than reading the global tokens, since this section's whole job
    is to crossfade them from the site's light palette to the Journal's
-   dark one. Sticky-pinned for the section's own extra height so the
-   words can reveal while the page holds still, then releases into the
-   Journal once done. */
+   dark one. No scroll-jacking: this scrolls through normally like any
+   other section (no position: sticky pin) — StatementView.update()
+   tracks the block's own transit of the viewport (entering at the
+   bottom, done once it's fully passed the top) rather than a pinned
+   fraction, so the reveal still has a full, comfortable scroll distance
+   to play out over without ever freezing the page under it. */
 .statement {
   position: relative;
   z-index: 2;
-  min-height: 240vh;
-  background: var(--bg);
-}
-
-.statement-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  min-height: 160vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 clamp(24px, 8vw, 140px);
+  padding: 10vh clamp(48px, 14vw, 260px);
+  background: var(--bg);
 }
 
 .statement-inner {
-  max-width: 920px;
+  max-width: 980px;
 }
 
 .statement-line {
-  margin: 0 0 clamp(28px, 4vw, 48px);
-  font-size: clamp(24px, 3.4vw, 42px);
-  font-weight: 500;
-  line-height: 1.45;
+  margin: 0 0 clamp(32px, 4.5vw, 56px);
+  font-size: clamp(30px, 4.6vw, 58px);
+  font-weight: 300;
+  line-height: 1.4;
   letter-spacing: -0.01em;
   color: var(--fg);
 }
