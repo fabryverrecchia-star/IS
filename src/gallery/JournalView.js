@@ -9,9 +9,11 @@ const ENTRANCE_LAMBDA = 3.2 // how fast the section's own one-time entrance wipe
 // scrolls into view) still read as a deliberate reveal rather than a near-instant pop
 
 // "Journal" strip: a plain DOM section (no WebGL) sitting in normal document
-// flow right after the main gallery, before the footer — a demo news/updates
-// section reusing existing photos (see journalItems in journalData.js). All
-// 6 cards share one fixed 4:3 box (80% of the viewport height), title below.
+// flow right after the main gallery, before the footer — a mix of 'project'
+// cards (a fixed 4:3 box, 80% of the viewport height, title below) and
+// smaller 'instagram' cards (a square thumbnail plus the start of the
+// post's own caption) — see journalItems in journalData.js for both shapes
+// and _buildDom below for how each renders.
 //
 // The horizontal scroll is driven by ordinary vertical page scroll, not a
 // wheel-event hijack: `.journal-sticky` pins to the top of the viewport via
@@ -81,24 +83,42 @@ export class JournalView {
 
   _buildDom() {
     this.items.forEach((item) => {
+      const isInstagram = item.type === 'instagram'
       const card = document.createElement('article')
-      card.className = 'journal-card'
+      card.className = isInstagram ? 'journal-card journal-card--instagram' : 'journal-card'
 
       const media = document.createElement('div')
       media.className = 'journal-card-media'
       const img = document.createElement('img')
       img.src = item.src
-      img.alt = item.title
+      img.alt = item.title || 'Instagram'
       img.loading = 'lazy'
       media.appendChild(img)
-
-      const title = document.createElement('h3')
-      title.className = 'journal-card-title'
-      title.textContent = item.title
-
       card.appendChild(media)
-      card.appendChild(title)
-      card.addEventListener('click', () => this.openDetail(item))
+
+      if (isInstagram) {
+        // Only the start shows on the card (clipped visually via CSS
+        // line-clamp) — the full caption is still set as real text, not
+        // truncated, for accessibility/selection even though nothing
+        // else here ever shows the rest of it.
+        const caption = document.createElement('p')
+        caption.className = 'journal-card-caption'
+        caption.textContent = item.caption
+        card.appendChild(caption)
+      } else {
+        const title = document.createElement('h3')
+        title.className = 'journal-card-title'
+        title.textContent = item.title
+        card.appendChild(title)
+      }
+
+      // An Instagram card points straight at the real post — no local
+      // preview, it's just a link to something already public — while a
+      // project card still opens the in-site detail panel as before.
+      card.addEventListener('click', () => {
+        if (isInstagram) window.open(item.link, '_blank', 'noopener')
+        else this.openDetail(item)
+      })
       this._bindParallax(media, img)
 
       this.track.appendChild(card)
@@ -124,6 +144,8 @@ export class JournalView {
     media.addEventListener('pointerleave', onLeave)
   }
 
+  // Only ever called for a 'project' item now — an 'instagram' card links
+  // straight to the real post instead (see _buildDom).
   openDetail(item) {
     this.detailMedia.innerHTML = ''
     const gallery = item.gallery && item.gallery.length ? item.gallery : [{ src: item.src }]

@@ -1121,6 +1121,34 @@ body.project-page-open {
   color: var(--fg);
 }
 
+/* 'instagram' cards (see JournalView._buildDom) — narrower than a
+   'project' card, a square thumbnail instead of the full-height cover,
+   with the start of the post's own caption set large below it, reading
+   as a stand-in for "whatever's just gone up on Instagram" rather than
+   a case study. Deliberately a bit smaller overall than a project card,
+   not an exact match — a close visual rhyme in the same row is enough. */
+.journal-card--instagram {
+  width: calc(var(--journal-card-height, 45vh) * 0.62);
+}
+
+.journal-card--instagram .journal-card-media {
+  width: 100%;
+  height: calc(var(--journal-card-height, 45vh) * 0.62);
+}
+
+.journal-card-caption {
+  margin: 0;
+  font-size: clamp(18px, 1.8vw, 27px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
 /* --- info pages (About / Studio / Contact / Press, opened from the
    header nav — see GalleryApp._bindInfoPages) ---
    Simple static content overlays: a title and a column of body text, no

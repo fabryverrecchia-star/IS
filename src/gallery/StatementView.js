@@ -1,4 +1,4 @@
-import { clamp, damp, lerp } from './math.js'
+import { clamp, damp, lerp, smoothstep } from './math.js'
 
 // Three short lines about the work itself — research, studio, process —
 // sitting between the gallery and the Journal. Each word starts dim and
@@ -16,10 +16,11 @@ const PROGRESS_DAMP_LAMBDA = 8
 
 // Word reveal finishes by this fraction of the section's own transit of
 // the viewport, leaving the rest for the crossfade into the Journal's
-// dark palette below — a short, deliberate transition right before the
-// Journal begins, rather than a long, lingering low-contrast middle
-// ground where both the background and the text are some shade of gray.
-const REVEAL_END_FRACTION = 0.7
+// dark palette below. Wider than it sounds: the fade itself is eased
+// (see smoothstep in update()) and spans a good stretch of scroll, so it
+// reads as a real gradual fade into the Journal rather than a short,
+// sudden cut to black at the very end.
+const REVEAL_END_FRACTION = 0.55
 
 const LIGHT_BG = [255, 255, 255]
 const DARK_BG = [10, 10, 10]
@@ -87,7 +88,7 @@ export class StatementView {
     // off the damped progress instead left it lagging a fast scroll, so it
     // was still mid-gray at that exact instant — a visible jump straight
     // to black rather than the smooth fade this is supposed to be.
-    const colorT = clamp((targetProgress - REVEAL_END_FRACTION) / (1 - REVEAL_END_FRACTION), 0, 1)
+    const colorT = smoothstep(REVEAL_END_FRACTION, 1, targetProgress)
     this.root.style.setProperty('--bg', lerpColor(LIGHT_BG, DARK_BG, colorT))
     this.root.style.setProperty('--fg', lerpColor(LIGHT_FG, DARK_FG, colorT))
   }
