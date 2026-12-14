@@ -475,6 +475,125 @@ body.fulltext-active .fulltext-view {
   }
 }
 
+/* --- press page (editorial listing, see pressData.js /
+   GalleryApp._buildPressColumns) ---
+   Two left-aligned columns of big uppercase names; hovering the whole
+   list dims every other name (same "spotlight" trick as .fulltext-list)
+   while the hovered one highlights and its cover floats near the cursor
+   (#press-preview, positioned via JS the same way as #fulltext-preview —
+   see _bindPressPreview). */
+.press-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(56px, 8vw, 140px);
+  margin-top: clamp(8px, 1.5vw, 16px);
+}
+
+.press-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.press-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.press-item {
+  display: block;
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 36px);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
+  color: var(--fg);
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.press-columns:hover .press-item {
+  opacity: 0.32;
+}
+
+.press-columns .press-item:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.press-contact {
+  margin-top: clamp(64px, 10vw, 120px);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.press-contact.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.press-contact-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.press-contact-email {
+  display: block;
+  font-size: clamp(24px, 3.2vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.press-contact-email:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+.press-preview {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: 275px;
+  z-index: 6;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  transform: translate(-9999px, -9999px);
+}
+
+.press-preview.is-visible {
+  opacity: 1;
+}
+
+.press-preview-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 700px) {
+  .press-preview {
+    display: none;
+  }
+}
+
 /* --- project page (shown after the entrance zoom) ---
    The hero itself borrows the Journal detail panel's layout — a full-height
    cover on the left with a fixed info panel on the right — but at its own

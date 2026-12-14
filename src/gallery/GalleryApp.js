@@ -7,6 +7,7 @@ import { DetailView } from './DetailView.js'
 import { ProjectPage } from './ProjectPage.js'
 import { JournalView } from './JournalView.js'
 import { StatementView } from './StatementView.js'
+import { pressColumns } from '../data/pressData.js'
 import { clamp, smoothstep, damp } from './math.js'
 
 const CAMERA_DISTANCE = 1000
@@ -54,6 +55,27 @@ export class GalleryApp {
     this.fulltextPreviewImg = document.getElementById('fulltext-preview-img')
     this.fulltextPreviewVideo = document.getElementById('fulltext-preview-video')
     this._buildFulltextList()
+
+    this.pressColumnsEl = document.getElementById('press-columns')
+    this.pressPreview = document.getElementById('press-preview')
+    this.pressPreviewImg = document.getElementById('press-preview-img')
+    this.pressContact = document.getElementById('press-contact')
+    this._buildPressColumns()
+
+    // Reveals the contact email once scrolled to within the Press page's
+    // own scroll container (the info-page itself, not the window — see
+    // .info-page's overflow-y: auto) rather than showing it up front, so
+    // scrolling through the page is what surfaces it.
+    this._pressContactObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          this.pressContact.classList.add('is-revealed')
+          this._pressContactObserver.disconnect()
+        }
+      },
+      { root: document.getElementById('info-press'), threshold: 0.6 }
+    )
+    this._pressContactObserver.observe(this.pressContact)
 
     this.viewportWidth = window.innerWidth
     this.viewportHeight = window.innerHeight
@@ -148,6 +170,30 @@ export class GalleryApp {
         this.fulltextList.appendChild(btn)
       })
     }
+  }
+
+  // Builds the Press page's two columns once at startup (same place/timing
+  // as _buildFulltextList) — see pressData.js for the actual names/covers.
+  _buildPressColumns() {
+    pressColumns.forEach((column) => {
+      const columnEl = document.createElement('div')
+      columnEl.className = 'press-column'
+
+      const label = document.createElement('span')
+      label.className = 'press-label'
+      label.textContent = column.label
+      columnEl.appendChild(label)
+
+      column.items.forEach((item) => {
+        const el = document.createElement('span')
+        el.className = 'press-item'
+        el.textContent = item.name
+        el.dataset.image = item.image
+        columnEl.appendChild(el)
+      })
+
+      this.pressColumnsEl.appendChild(columnEl)
+    })
   }
 
   // Measures one copy's height (half the doubled list's own scrollHeight —
@@ -312,6 +358,20 @@ export class GalleryApp {
     this._onFulltextMove = (e) => {
       this.fulltextPreview.style.transform = `translate(${e.clientX + 28}px, ${e.clientY - 162}px)`
     }
+    // Same floating-cover-near-the-cursor technique as the fulltext list's
+    // own hover preview above, scoped to the press page's two columns.
+    this._onPressOver = (e) => {
+      const item = e.target.closest('.press-item')
+      if (!item) return
+      this.pressPreviewImg.src = item.dataset.image
+      this.pressPreview.classList.add('is-visible')
+    }
+    this._onPressLeave = () => {
+      this.pressPreview.classList.remove('is-visible')
+    }
+    this._onPressMove = (e) => {
+      this.pressPreview.style.transform = `translate(${e.clientX + 28}px, ${e.clientY - 162}px)`
+    }
     this._onVisibility = () => {
       if (document.hidden) this.stop()
       else this.start()
@@ -348,6 +408,9 @@ export class GalleryApp {
     this.fulltextList.addEventListener('pointerover', this._onFulltextOver)
     this.fulltextList.addEventListener('pointerleave', this._onFulltextLeave)
     this.fulltextList.addEventListener('pointermove', this._onFulltextMove)
+    this.pressColumnsEl.addEventListener('pointerover', this._onPressOver)
+    this.pressColumnsEl.addEventListener('pointerleave', this._onPressLeave)
+    this.pressColumnsEl.addEventListener('pointermove', this._onPressMove)
     this.siteNav.addEventListener('click', this._onInfoNavClick)
     this.infoCloseButtons = document.querySelectorAll('.info-page-close')
     this.infoCloseButtons.forEach((btn) => btn.addEventListener('click', this._onInfoCloseClick))
@@ -853,6 +916,10 @@ export class GalleryApp {
     this.fulltextList.removeEventListener('pointerover', this._onFulltextOver)
     this.fulltextList.removeEventListener('pointerleave', this._onFulltextLeave)
     this.fulltextList.removeEventListener('pointermove', this._onFulltextMove)
+    this.pressColumnsEl.removeEventListener('pointerover', this._onPressOver)
+    this.pressColumnsEl.removeEventListener('pointerleave', this._onPressLeave)
+    this.pressColumnsEl.removeEventListener('pointermove', this._onPressMove)
+    this._pressContactObserver.disconnect()
     this.siteNav.removeEventListener('click', this._onInfoNavClick)
     this.infoCloseButtons.forEach((btn) => btn.removeEventListener('click', this._onInfoCloseClick))
     this.detailView.dispose()

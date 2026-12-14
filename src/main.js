@@ -37,6 +37,12 @@ function applySiteSettings(settings) {
     infoArena.href = settings.arenaUrl
     infoArena.hidden = false
   }
+
+  // Press page's scroll-revealed contact email (see .press-contact) —
+  // same source of truth as the footer/Contact page links above.
+  const pressEmail = document.getElementById('press-contact-email')
+  pressEmail.href = `mailto:${settings.contactEmail}`
+  pressEmail.textContent = settings.contactEmail
 }
 applySiteSettings(siteSettings)
 

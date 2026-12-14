@@ -112,14 +112,26 @@
       </div>
     </div>
 
+    <!-- Editorial press/clients listing — two left-aligned columns built
+         at runtime (see GalleryApp._buildPressColumns / pressData.js),
+         each name hovering to a floating cover preview (#press-preview
+         below, same technique as #fulltext-preview). Kept deliberately
+         plain above the fold (just the back link + title); the contact
+         email only reveals once scrolled to (see .press-contact). -->
     <div class="info-page" id="info-press" aria-hidden="true">
       <div class="info-page-inner">
         <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
         <h2 class="info-page-title">Press</h2>
-        <div class="info-page-body">
-          <p>Les parutions, collaborations et mentions presse seront prochainement réunies ici.</p>
+        <div class="press-columns" id="press-columns"></div>
+        <div class="press-contact" id="press-contact">
+          <span class="press-contact-label">Presse &amp; collaborations</span>
+          <a class="press-contact-email" id="press-contact-email" href="mailto:hello@ismaelnebchi.com">hello@ismaelnebchi.com</a>
         </div>
       </div>
+    </div>
+
+    <div class="press-preview" id="press-preview" aria-hidden="true">
+      <img class="press-preview-img" id="press-preview-img" alt="" />
     </div>
 
     <div class="fulltext-preview" id="fulltext-preview" aria-hidden="true">
