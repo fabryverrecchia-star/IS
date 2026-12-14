@@ -1,4 +1,4 @@
-import { clamp, damp, lerp, smoothstep } from './math.js'
+import { clamp, damp } from './math.js'
 
 // Three short lines about the work itself — research, studio, process —
 // sitting between the gallery and the Journal. Each word starts dim and
@@ -8,31 +8,20 @@ import { clamp, damp, lerp, smoothstep } from './math.js'
 const LINES = [
   'Chaque projet part d’une recherche — une idée, une référence, une couleur à pousser jusqu’au bout.',
   'Le studio est un terrain d’essai autant que de production, pensé pour tester avant de figer.',
-  'Le process compte autant que le résultat : repérage, lumière, cadrage, puis la prise.',
+  'Le process compte autant que le résultat : repérage, lumière, cadrage, puis la prise.',
 ]
 
 const DIM_OPACITY = 0.16
 const PROGRESS_DAMP_LAMBDA = 8
 
 // Word reveal finishes by this fraction of the section's own transit of
-// the viewport, leaving the rest for the crossfade into the Journal's
-// dark palette below. Wider than it sounds: the fade itself is eased
-// (see smoothstep in update()) and spans a good stretch of scroll, so it
-// reads as a real gradual fade into the Journal rather than a short,
-// sudden cut to black at the very end.
+// the viewport, leaving a stretch of plain white at the end before the
+// Journal begins — deliberately NOT a gradual fade to black: that read as
+// a long gray middle-ground hanging around well before the Journal itself
+// ever showed up, which was worse than just cutting straight from this
+// section's own white to the Journal's own black at the hard boundary
+// between the two sections.
 const REVEAL_END_FRACTION = 0.55
-
-const LIGHT_BG = [255, 255, 255]
-const DARK_BG = [10, 10, 10]
-const LIGHT_FG = [20, 20, 15]
-const DARK_FG = [245, 243, 238]
-
-function lerpColor(a, b, t) {
-  const r = Math.round(lerp(a[0], b[0], t))
-  const g = Math.round(lerp(a[1], b[1], t))
-  const b2 = Math.round(lerp(a[2], b[2], t))
-  return `rgb(${r}, ${g}, ${b2})`
-}
 
 export class StatementView {
   constructor({ root }) {
@@ -80,16 +69,5 @@ export class StatementView {
       const t = clamp(revealProgress * n - i, 0, 1)
       word.style.opacity = String(DIM_OPACITY + (1 - DIM_OPACITY) * t)
     })
-
-    // The color crossfade uses the RAW target, not the damped value above:
-    // it has to land on pure black by targetProgress === 1 (the exact
-    // instant this section's bottom edge reaches the viewport top and the
-    // Journal's own — undamped — black background takes over). Driving it
-    // off the damped progress instead left it lagging a fast scroll, so it
-    // was still mid-gray at that exact instant — a visible jump straight
-    // to black rather than the smooth fade this is supposed to be.
-    const colorT = smoothstep(REVEAL_END_FRACTION, 1, targetProgress)
-    this.root.style.setProperty('--bg', lerpColor(LIGHT_BG, DARK_BG, colorT))
-    this.root.style.setProperty('--fg', lerpColor(LIGHT_FG, DARK_FG, colorT))
   }
 }

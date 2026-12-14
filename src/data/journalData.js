@@ -14,9 +14,9 @@
 //     on the card (CSS line-clamp); `link` is the real post's own URL —
 //     clicking the card opens that directly in a new tab, no local
 //     preview, since it's just pointing at something already public.
-// Trimmed to two entries for now (one of each type) — add more of either
-// kind the same way. Swap the placeholder copy/images for real ones
-// whenever there's something to announce.
+// Six entries, mixing both types — add more of either kind the same way.
+// Swap the placeholder copy/images for real ones whenever there's
+// something to announce.
 //
 // Edit this file by hand, or via the admin dashboard (admin.html), which
 // edits/exports this same shape.
@@ -47,5 +47,57 @@ export const journalItems = [
     // Placeholder — swap for the real post's own URL (open the post,
     // copy its address bar link).
     link: 'https://www.instagram.com/ismaelnebchi/',
+  },
+  {
+    type: 'project',
+    src: 'media/images/img62.jpg',
+    title: 'Nouveau shooting — Studio',
+    client: 'Self-initiated',
+    year: '2026',
+    category: 'Photographie',
+    description:
+      'Une série studio autour de la matière et de la lumière dure, pensée comme un carnet de recherche entre deux commandes éditoriales.',
+    gallery: [
+      { src: 'media/images/img62.jpg', aspect: 1708 / 2560 },
+      { src: 'media/images/img49.jpg', aspect: 1024 / 1280 },
+      { src: 'media/images/video00-poster.jpg', aspect: 1280 / 674 },
+    ],
+  },
+  {
+    type: 'instagram',
+    src: 'media/images/img64.jpg',
+    caption:
+      'Aperçu de la prochaine collaboration avec Vanity Teen, entre portrait et mode — numéro complet très bientôt.',
+    link: 'https://www.instagram.com/ismaelnebchi/',
+  },
+  {
+    type: 'project',
+    src: 'media/images/img63.jpg',
+    title: 'Backstage',
+    client: 'Harper’s Bazaar Arabia',
+    year: '2026',
+    category: 'Behind the scenes',
+    description:
+      'Coulisses du tournage Bazaar Arabia — mise en lumière, essais silhouette et polaroids avant la prise finale.',
+    gallery: [
+      { src: 'media/images/img63.jpg', aspect: 1708 / 2560 },
+      { src: 'media/images/project00.jpg', aspect: 1440 / 1800 },
+      { src: 'media/images/img27.jpg', aspect: 1920 / 2560 },
+    ],
+  },
+  {
+    type: 'project',
+    src: 'media/images/project08.jpg',
+    title: 'Direction artistique',
+    client: 'Weston',
+    year: '2026',
+    category: 'Direction artistique',
+    description:
+      'Direction artistique complète d’une campagne Weston — casting, décor et post-production, en collaboration avec le studio.',
+    gallery: [
+      { src: 'media/images/project08.jpg', aspect: 1080 / 1440 },
+      { src: 'media/images/img3.jpg', aspect: 1080 / 1349 },
+      { src: 'media/images/project01.jpg', aspect: 1440 / 1920 },
+    ],
   },
 ]

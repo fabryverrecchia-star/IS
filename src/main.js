@@ -12,14 +12,13 @@ const loaderWordmarkFill = document.querySelector('.loader-wordmark-fill')
 const scrollHint = document.getElementById('scroll-hint')
 
 // Fills in the handful of site-wide text/links editable from the admin
-// dashboard (see siteSettings.js) — a blank Instagram/Are.na URL leaves the
+// dashboard (see siteSettings.js) — a blank Instagram URL leaves the
 // footer's placeholder link alone rather than pointing it nowhere useful.
 function applySiteSettings(settings) {
   document.getElementById('site-subtitle').innerHTML = settings.subtitle.replace(/ /g, '&nbsp;')
   const contactLink = document.getElementById('footer-contact-link')
   contactLink.href = `mailto:${settings.contactEmail}`
   if (settings.instagramUrl) document.getElementById('footer-instagram-link').href = settings.instagramUrl
-  if (settings.arenaUrl) document.getElementById('footer-arena-link').href = settings.arenaUrl
   document.getElementById('footer-copyright').textContent = settings.footerCopyright
   document.getElementById('footer-edition').textContent = settings.footerEdition
 

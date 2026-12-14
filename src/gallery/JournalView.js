@@ -82,10 +82,18 @@ export class JournalView {
   }
 
   _buildDom() {
+    let instagramCount = 0
     this.items.forEach((item) => {
       const isInstagram = item.type === 'instagram'
       const card = document.createElement('article')
       card.className = isInstagram ? 'journal-card journal-card--instagram' : 'journal-card'
+      // Every other Instagram card flips to caption-on-top, image-below
+      // (see .journal-card--reverse) — so two of them never read as the
+      // same card repeated, whether or not they land next to each other.
+      if (isInstagram) {
+        if (instagramCount % 2 === 1) card.classList.add('journal-card--reverse')
+        instagramCount++
+      }
 
       const media = document.createElement('div')
       media.className = 'journal-card-media'
@@ -94,6 +102,26 @@ export class JournalView {
       img.alt = item.title || 'Instagram'
       img.loading = 'lazy'
       media.appendChild(img)
+
+      if (isInstagram) {
+        // Small corner badge (Instagram glyph + an external-link arrow) so
+        // the card reads as "links out to Instagram" at a glance, without
+        // needing to click it to find out.
+        media.insertAdjacentHTML(
+          'beforeend',
+          `<span class="journal-card-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7M17 7H9M17 7V15"/>
+            </svg>
+          </span>`
+        )
+      }
+
       card.appendChild(media)
 
       if (isInstagram) {

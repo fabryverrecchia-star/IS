@@ -943,17 +943,17 @@ body.project-page-open {
 
 /* --- statement (scroll-revealed lines between the gallery and the
    Journal, see StatementView.js) ---
-   --bg/--fg are re-declared locally and driven directly by JS (plain
-   rgb() strings, not CSS transitions — tracks the scroll position 1:1,
-   same reasoning as the gallery's own scroll-driven values elsewhere)
-   rather than reading the global tokens, since this section's whole job
-   is to crossfade them from the site's light palette to the Journal's
-   dark one. No scroll-jacking: this scrolls through normally like any
-   other section (no position: sticky pin) — StatementView.update()
-   tracks the block's own transit of the viewport (entering at the
-   bottom, done once it's fully passed the top) rather than a pinned
-   fraction, so the reveal still has a full, comfortable scroll distance
-   to play out over without ever freezing the page under it. */
+   Plain white throughout, same as the gallery above it — no gradual
+   crossfade to the Journal's dark palette: that left a stretch of gray
+   hanging around well before the Journal itself ever showed up, worse
+   than just cutting straight from this section's white to the Journal's
+   black at the hard boundary between the two. No scroll-jacking either:
+   this scrolls through normally like any other section (no position:
+   sticky pin) — StatementView.update() tracks the block's own transit of
+   the viewport (entering at the bottom, done once it's fully passed the
+   top) rather than a pinned fraction, so the word reveal still has a
+   full, comfortable scroll distance to play out over without ever
+   freezing the page under it. */
 .statement {
   position: relative;
   z-index: 2;
@@ -1132,8 +1132,33 @@ body.project-page-open {
 }
 
 .journal-card--instagram .journal-card-media {
+  position: relative;
   width: 100%;
   height: calc(var(--journal-card-height, 45vh) * 0.62);
+}
+
+/* Flips to caption-on-top, image-below (see JournalView._buildDom,
+   applied to every other Instagram card) — so two of them never read as
+   the exact same card shape repeated. */
+.journal-card--reverse {
+  flex-direction: column-reverse;
+}
+
+/* Instagram glyph + an external-link arrow in the thumbnail's corner —
+   reads as "this links out to Instagram" without needing to click it
+   to find out. */
+.journal-card-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.55);
+  color: #fff;
+  backdrop-filter: blur(3px);
 }
 
 .journal-card-caption {
