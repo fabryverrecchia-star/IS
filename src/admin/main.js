@@ -3,6 +3,8 @@ import JSZip from 'jszip'
 import { galleryItems as savedProjects } from '../data/galleryData.js'
 import { journalItems as savedJournal } from '../data/journalData.js'
 import { siteSettings as savedSettings } from '../data/siteSettings.js'
+import { pressColumns as savedPressColumns } from '../data/pressData.js'
+import { pagesData as savedPages } from '../data/pagesData.js'
 
 // Change this to set your own passcode. This is a purely static site with
 // no server, so this can only ever deter a casual visitor from poking at
@@ -89,14 +91,40 @@ function projectFromSaved(item) {
 function journalFromSaved(item) {
   return {
     _key: freshKey(),
+    type: item.type || 'project',
     title: item.title || '',
     client: item.client || '',
     year: item.year || '',
     category: item.category || '',
     description: item.description || '',
+    caption: item.caption || '',
+    link: item.link || '',
     src: item.src || '',
     aspect: item.aspect || 1,
     _extras: (item.gallery || []).map((e) => ({ _key: freshKey(), src: e.src, aspect: e.aspect })),
+  }
+}
+
+function pressColumnFromSaved(column) {
+  return {
+    _key: freshKey(),
+    label: column.label || '',
+    items: (column.items || []).map((item) => ({ _key: freshKey(), name: item.name || '', image: item.image || '' })),
+  }
+}
+
+// Body paragraphs/statement lines round-trip through a single textarea as
+// one string, blank-line-separated, rather than their own array — easier
+// to edit as plain text than a repeating field list for what's always a
+// handful of paragraphs. Split back into an array on export (serializePages).
+function pagesFromSaved(pages) {
+  const page = (key) => ({ title: pages[key].title, body: (pages[key].body || []).join('\n\n') })
+  return {
+    about: page('about'),
+    studio: page('studio'),
+    contact: page('contact'),
+    press: { title: pages.press.title },
+    statement: { lines: pages.statement.lines.join('\n\n') },
   }
 }
 
@@ -104,6 +132,8 @@ function freshState() {
   return {
     projects: savedProjects.map(projectFromSaved),
     journal: savedJournal.map(journalFromSaved),
+    press: savedPressColumns.map(pressColumnFromSaved),
+    pages: pagesFromSaved(savedPages),
     settings: { ...savedSettings },
   }
 }
@@ -153,6 +183,8 @@ function initDashboard() {
     persist()
     renderProjects()
     renderJournal()
+    renderPress()
+    renderPages()
     renderSettings()
   })
 
@@ -172,6 +204,13 @@ function initDashboard() {
     renderJournal()
   })
 
+  document.getElementById('add-press-column-btn').addEventListener('click', () => {
+    const column = pressColumnFromSaved({})
+    state.press.push(column)
+    persist()
+    renderPress()
+  })
+
   document.getElementById('settings-form').addEventListener('input', (e) => {
     state.settings[e.target.name] = e.target.value
     persist()
@@ -184,6 +223,8 @@ function initDashboard() {
 
   renderProjects()
   renderJournal()
+  renderPress()
+  renderPages()
   renderSettings()
 }
 
@@ -192,6 +233,24 @@ function renderSettings() {
   Object.entries(state.settings).forEach(([key, value]) => {
     const field = form.elements.namedItem(key)
     if (field) field.value = value
+  })
+}
+
+// -----------------------------------------------------------------------
+// Pages panel (About/Studio/Contact/Press copy + the Statement's lines)
+// -----------------------------------------------------------------------
+// A fixed, small set of fields (no add/remove/reorder, unlike the other
+// panels) — every [data-page][data-field] element in #pages-form maps
+// straight onto state.pages[page][field], so binding is just one loop
+// rather than a render function per page.
+function renderPages() {
+  document.querySelectorAll('#pages-form [data-page]').forEach((el) => {
+    const { page, field } = el.dataset
+    el.value = state.pages[page][field]
+    el.addEventListener('input', () => {
+      state.pages[page][field] = el.value
+      persist()
+    })
   })
 }
 
@@ -242,24 +301,29 @@ function setThumb(imgEl, emptyEl, url) {
 // -----------------------------------------------------------------------
 // Shared card behaviour (expand/collapse, drag reorder, pin, remove)
 // -----------------------------------------------------------------------
+// The expand/collapse part is optional — a card with no
+// [data-action="toggle-expand"] head (the press column cards, which have
+// nothing worth collapsing) just skips it and stays as its template left it.
 function bindCardChrome(card, item, index, list, renderFn) {
   const head = card.querySelector('[data-action="toggle-expand"]')
   const body = card.querySelector('[data-role="card-body"]')
 
-  const isExpanded = expandedKeys.has(item._key)
-  card.classList.toggle('is-expanded', isExpanded)
-  body.hidden = !isExpanded
+  if (head) {
+    const isExpanded = expandedKeys.has(item._key)
+    card.classList.toggle('is-expanded', isExpanded)
+    body.hidden = !isExpanded
 
-  head.addEventListener('click', () => {
-    const expanded = card.classList.toggle('is-expanded')
-    body.hidden = !expanded
-    if (expanded) expandedKeys.add(item._key)
-    else expandedKeys.delete(item._key)
-  })
+    head.addEventListener('click', () => {
+      const expanded = card.classList.toggle('is-expanded')
+      body.hidden = !expanded
+      if (expanded) expandedKeys.add(item._key)
+      else expandedKeys.delete(item._key)
+    })
+  }
 
   card.querySelector('[data-action="remove"]').addEventListener('click', (e) => {
     e.stopPropagation()
-    if (!confirm(`Supprimer « ${item.title || 'cet élément'} » ?`)) return
+    if (!confirm(`Supprimer « ${item.title || item.label || 'cet élément'} » ?`)) return
     list.splice(index, 1)
     persist()
     renderFn()
@@ -516,17 +580,50 @@ function bindJournalCard(card, entry, index) {
   const thumbEmpty = card.querySelector('[data-role="thumb-empty"]')
 
   const refreshHeader = () => {
-    titlePreview.textContent = entry.title || '(sans titre)'
-    subtitlePreview.textContent = [entry.client, entry.category].filter(Boolean).join(' · ')
+    if (entry.type === 'instagram') {
+      titlePreview.textContent = entry.caption ? entry.caption.slice(0, 40) + (entry.caption.length > 40 ? '…' : '') : '(sans légende)'
+      subtitlePreview.textContent = 'Instagram'
+    } else {
+      titlePreview.textContent = entry.title || '(sans titre)'
+      subtitlePreview.textContent = [entry.client, entry.category].filter(Boolean).join(' · ')
+    }
     setThumb(thumbImg, thumbEmpty, previewUrlFor(entry._coverFile, entry.src))
   }
   refreshHeader()
 
-  ;['title', 'client', 'year', 'category', 'description'].forEach((key) => {
+  ;['title', 'client', 'year', 'category', 'description', 'caption', 'link'].forEach((key) => {
     field(key).value = entry[key]
     field(key).addEventListener('input', (e) => {
       entry[key] = e.target.value
-      if (key === 'title' || key === 'client' || key === 'category') refreshHeader()
+      if (key === 'title' || key === 'client' || key === 'category' || key === 'caption') refreshHeader()
+      persist()
+    })
+  })
+
+  // Type toggle — 'project' shows the classic title/client/year/category
+  // fields plus the detail-panel gallery; 'instagram' swaps those for just
+  // a caption + the real post's link (see journalData.js's header comment
+  // for why: clicking an Instagram card opens that link directly, no local
+  // preview, so there's no gallery to fill in).
+  const projectFields = card.querySelector('[data-role="project-fields"]')
+  const instagramFields = card.querySelector('[data-role="instagram-fields"]')
+  const extras = card.querySelector('[data-role="extras"]')
+  const coverLabelText = card.querySelector('[data-role="cover-label-text"]')
+  const typePills = card.querySelectorAll('[data-role="type-toggle"] [data-type]')
+  function syncType() {
+    const isInstagram = entry.type === 'instagram'
+    projectFields.hidden = isInstagram
+    instagramFields.hidden = !isInstagram
+    extras.hidden = isInstagram
+    coverLabelText.textContent = isInstagram ? 'Image de la publication' : 'Photo de couverture'
+    typePills.forEach((pill) => pill.classList.toggle('is-active', pill.dataset.type === entry.type))
+  }
+  syncType()
+  typePills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      entry.type = pill.dataset.type
+      syncType()
+      refreshHeader()
       persist()
     })
   })
@@ -550,6 +647,85 @@ function bindJournalCard(card, entry, index) {
 
   bindCardChrome(card, entry, index, state.journal, renderJournal)
   renderExtras(card, entry)
+}
+
+// -----------------------------------------------------------------------
+// Press panel (the Press page's columns — see pressData.js)
+// -----------------------------------------------------------------------
+function renderPress() {
+  const list = document.getElementById('press-columns-list')
+  list.innerHTML = ''
+  const template = document.getElementById('press-column-template')
+
+  state.press.forEach((column, index) => {
+    const node = template.content.cloneNode(true)
+    const card = node.querySelector('[data-role="press-column-card"]')
+    bindPressColumnCard(card, column, index)
+    list.appendChild(node)
+  })
+}
+
+function bindPressColumnCard(card, column, index) {
+  const labelField = card.querySelector('[data-field="label"]')
+  labelField.value = column.label
+  labelField.addEventListener('input', (e) => {
+    column.label = e.target.value
+    persist()
+  })
+
+  card.querySelector('[data-action="add-item"]').addEventListener('click', () => {
+    column.items.push({ _key: freshKey(), name: '', image: '' })
+    persist()
+    renderPressItems(card, column)
+  })
+
+  bindCardChrome(card, column, index, state.press, renderPress)
+  renderPressItems(card, column)
+}
+
+function renderPressItems(card, column) {
+  const list = card.querySelector('[data-role="press-items-list"]')
+  const template = document.getElementById('press-item-template')
+  list.innerHTML = ''
+
+  column.items.forEach((item, i) => {
+    const node = template.content.cloneNode(true)
+    const row = node.querySelector('[data-role="press-item-row"]')
+    bindPressItemRow(row, item, column, i, card)
+    list.appendChild(node)
+  })
+}
+
+function bindPressItemRow(row, item, column, index, card) {
+  const nameField = row.querySelector('[data-field="name"]')
+  const thumbImg = row.querySelector('[data-role="thumb-img"]')
+  const thumbEmpty = row.querySelector('[data-role="thumb-empty"]')
+  const fileInput = row.querySelector('[data-field="image-file"]')
+
+  nameField.value = item.name
+  nameField.addEventListener('input', (e) => {
+    item.name = e.target.value
+    persist()
+  })
+
+  setThumb(thumbImg, thumbEmpty, previewUrlFor(item._file, item.image))
+  row.querySelector('[data-action="pick-image"]').addEventListener('click', () => fileInput.click())
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const path = suggestedPath(file)
+    item.image = path
+    item._file = file
+    pendingFiles.set(path, file)
+    setThumb(thumbImg, thumbEmpty, previewUrlFor(file, path))
+    persist()
+  })
+
+  row.querySelector('[data-action="remove-item"]').addEventListener('click', () => {
+    column.items.splice(index, 1)
+    persist()
+    renderPressItems(card, column)
+  })
 }
 
 // -----------------------------------------------------------------------
@@ -604,13 +780,19 @@ function serializeJournal(entries) {
   const rows = entries.map((e) => {
     const lines = []
     lines.push(`  {`)
+    lines.push(`    type: ${jsStringLiteral(e.type)},`)
     lines.push(`    src: ${jsStringLiteral(e.src)},`)
-    lines.push(`    title: ${jsStringLiteral(e.title)},`)
-    lines.push(`    client: ${jsStringLiteral(e.client)},`)
-    lines.push(`    year: ${jsStringLiteral(e.year)},`)
-    lines.push(`    category: ${jsStringLiteral(e.category)},`)
-    lines.push(`    description: ${jsStringLiteral(e.description)},`)
-    lines.push(`    gallery: ${serializeExtrasBlock(e._extras)},`)
+    if (e.type === 'instagram') {
+      lines.push(`    caption: ${jsStringLiteral(e.caption)},`)
+      lines.push(`    link: ${jsStringLiteral(e.link)},`)
+    } else {
+      lines.push(`    title: ${jsStringLiteral(e.title)},`)
+      lines.push(`    client: ${jsStringLiteral(e.client)},`)
+      lines.push(`    year: ${jsStringLiteral(e.year)},`)
+      lines.push(`    category: ${jsStringLiteral(e.category)},`)
+      lines.push(`    description: ${jsStringLiteral(e.description)},`)
+      lines.push(`    gallery: ${serializeExtrasBlock(e._extras)},`)
+    }
     lines.push(`  },`)
     return lines.join('\n')
   })
@@ -655,6 +837,55 @@ export const siteSettings = {
 `
 }
 
+function serializePressColumns(columns) {
+  const entries = columns.map((c) => {
+    const items = c.items
+      .map((item) => `      { name: ${jsStringLiteral(item.name)}, image: ${jsStringLiteral(item.image)} },`)
+      .join('\n')
+    return `  {\n    label: ${jsStringLiteral(c.label)},\n    items: [\n${items}\n    ],\n  },`
+  })
+  return `[\n${entries.join('\n')}\n]`
+}
+
+function buildPressDataFile() {
+  return `// Generated by the admin dashboard (admin.html) — see index.html's
+// #info-press / GalleryApp._buildPressColumns for how this renders.
+
+export const pressColumns = ${serializePressColumns(state.press)}
+`
+}
+
+// Splits a textarea's blank-line-separated text back into paragraphs —
+// the inverse of pagesFromSaved's .join('\\n\\n').
+function splitParagraphs(text) {
+  return text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+}
+
+function buildPagesDataFile() {
+  const p = state.pages
+  const page = (key) =>
+    `  ${key}: {\n    title: ${jsStringLiteral(p[key].title)},\n    body: ${JSON.stringify(splitParagraphs(p[key].body))},\n  },`
+  return `// Generated by the admin dashboard (admin.html) — see src/main.js's
+// applyPagesData / StatementView.js for how this renders. \`*word*\` is
+// italic within a paragraph; a title's own line breaks are kept as-is.
+
+export const pagesData = {
+${page('about')}
+${page('studio')}
+${page('contact')}
+  press: {
+    title: ${jsStringLiteral(p.press.title)},
+  },
+  statement: {
+    lines: ${JSON.stringify(splitParagraphs(p.statement.lines))},
+  },
+}
+`
+}
+
 // One click, one file: everything (the three data files plus any newly
 // picked photos) goes into a single zip. Multiple separate downloads used
 // to need their own individual clicks — not because of a technical need,
@@ -670,6 +901,8 @@ async function exportAll() {
   zip.file('data/galleryData.js', buildGalleryDataFile())
   zip.file('data/journalData.js', buildJournalDataFile())
   zip.file('data/siteSettings.js', buildSiteSettingsFile())
+  zip.file('data/pressData.js', buildPressDataFile())
+  zip.file('data/pagesData.js', buildPagesDataFile())
   pendingFiles.forEach((file, path) => {
     zip.file(`images/${path.split('/').pop()}`, file)
   })

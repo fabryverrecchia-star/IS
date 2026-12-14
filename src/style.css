@@ -1328,19 +1328,23 @@ body.info-page-open {
 }
 
 .info-page-title {
-  font-family: 'Noto Serif', Georgia, serif;
+  font-family: 'EB Garamond', Georgia, serif;
   font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   font-size: clamp(34px, 5vw, 64px);
   line-height: 1.12;
   letter-spacing: -0.01em;
   margin: 0 0 clamp(40px, 6vw, 72px);
 }
 
+/* Same typeface/weight as .statement-line (the lorem ipsum between the
+   gallery and the Journal) — every paragraph on the site reads in this
+   sans-serif, only the italic Garamond headline above is different. */
 .info-page-body p {
-  font-family: 'Noto Serif', Georgia, serif;
-  font-size: clamp(18px, 2vw, 25px);
-  line-height: 1.55;
+  font-family: 'Space Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 300;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.6;
   color: var(--fg);
   margin: 0 0 1.1em;
 }

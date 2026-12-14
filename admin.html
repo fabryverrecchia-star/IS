@@ -42,6 +42,8 @@
       <nav class="dash-tabs">
         <button type="button" class="dash-tab is-active" data-tab="projects">Projets</button>
         <button type="button" class="dash-tab" data-tab="journal">Journal</button>
+        <button type="button" class="dash-tab" data-tab="press">Presse</button>
+        <button type="button" class="dash-tab" data-tab="pages">Pages</button>
         <button type="button" class="dash-tab" data-tab="settings">Réglages</button>
       </nav>
 
@@ -64,6 +66,76 @@
             <button type="button" id="add-journal-btn" class="btn btn--primary">+ Nouvelle entrée</button>
           </div>
           <div id="journal-list" class="card-list"></div>
+        </section>
+
+        <section class="dash-panel" id="panel-press">
+          <div class="panel-intro">
+            <p>
+              Les colonnes de la page Presse — glisse une colonne par sa poignée pour la réordonner. Chaque nom affiche
+              sa photo au survol sur le site : choisis-la pour chaque ligne.
+            </p>
+            <button type="button" id="add-press-column-btn" class="btn btn--primary">+ Nouvelle colonne</button>
+          </div>
+          <div id="press-columns-list" class="card-list"></div>
+        </section>
+
+        <section class="dash-panel" id="panel-pages">
+          <div class="panel-intro">
+            <p>
+              Les textes des pages About / Studio / Contact / Presse, et le texte de la section entre la galerie et le
+              Journal. Entoure un mot ou un groupe de mots d'astérisques (<code>*comme ça*</code>) pour l'afficher en
+              italique. Une ligne vide sépare deux paragraphes.
+            </p>
+          </div>
+          <div class="pages-form" id="pages-form">
+            <div class="pages-page-card">
+              <h3>About</h3>
+              <label>
+                Titre (chaque retour à la ligne devient une ligne du grand titre)
+                <textarea data-page="about" data-field="title" rows="2"></textarea>
+              </label>
+              <label>
+                Texte
+                <textarea data-page="about" data-field="body" rows="6"></textarea>
+              </label>
+            </div>
+            <div class="pages-page-card">
+              <h3>Studio</h3>
+              <label>
+                Titre (chaque retour à la ligne devient une ligne du grand titre)
+                <textarea data-page="studio" data-field="title" rows="2"></textarea>
+              </label>
+              <label>
+                Texte
+                <textarea data-page="studio" data-field="body" rows="6"></textarea>
+              </label>
+            </div>
+            <div class="pages-page-card">
+              <h3>Contact</h3>
+              <label>
+                Titre (chaque retour à la ligne devient une ligne du grand titre)
+                <textarea data-page="contact" data-field="title" rows="2"></textarea>
+              </label>
+              <label>
+                Texte
+                <textarea data-page="contact" data-field="body" rows="3"></textarea>
+              </label>
+            </div>
+            <div class="pages-page-card">
+              <h3>Presse</h3>
+              <label>
+                Titre
+                <input type="text" data-page="press" data-field="title" />
+              </label>
+            </div>
+            <div class="pages-page-card">
+              <h3>Texte entre la galerie et le Journal</h3>
+              <label>
+                Phrases (une ligne vide entre deux phrases)
+                <textarea data-page="statement" data-field="lines" rows="6"></textarea>
+              </label>
+            </div>
+          </div>
         </section>
 
         <section class="dash-panel" id="panel-settings">
@@ -185,20 +257,34 @@
           <span class="card-chevron" aria-hidden="true">⌄</span>
         </div>
         <div class="card-body" data-role="card-body" hidden>
-          <div class="field-grid">
+          <div class="type-toggle" data-role="type-toggle">
+            <button type="button" class="type-pill" data-type="project">Projet</button>
+            <button type="button" class="type-pill" data-type="instagram">Instagram</button>
+          </div>
+
+          <div class="field-grid" data-role="project-fields">
             <label>Titre<input type="text" data-field="title" /></label>
             <label>Client<input type="text" data-field="client" /></label>
             <label>Année<input type="text" data-field="year" /></label>
             <label>Catégorie<input type="text" data-field="category" /></label>
             <label class="full">Description<textarea data-field="description" rows="2"></textarea></label>
           </div>
+
+          <div class="field-grid" data-role="instagram-fields" hidden>
+            <label class="full">Légende du post<textarea data-field="caption" rows="3" placeholder="Le texte de la publication…"></textarea></label>
+            <label class="full">
+              Lien vers le post
+              <input type="url" data-field="link" placeholder="https://www.instagram.com/p/…" />
+            </label>
+          </div>
+
           <div class="cover-picker" data-role="image-fields">
             <div class="cover-preview" data-role="cover-preview">
               <img data-role="cover-img" alt="" hidden />
               <span data-role="cover-empty">Aucune photo</span>
             </div>
             <div class="cover-picker-actions">
-              <span class="cover-label">Photo de couverture</span>
+              <span class="cover-label" data-role="cover-label-text">Photo de couverture</span>
               <button type="button" class="btn btn--ghost btn--small" data-action="pick-cover">Choisir une photo</button>
               <input type="file" accept="image/*" data-field="src-file" hidden />
             </div>
@@ -209,6 +295,36 @@
           </div>
         </div>
       </article>
+    </template>
+
+    <template id="press-column-template">
+      <article class="card is-expanded" data-role="press-column-card" draggable="true">
+        <div class="card-head">
+          <span class="drag-handle" data-role="drag-handle" title="Glisser pour réordonner">⠿</span>
+          <label class="press-column-label-field">
+            Nom de la colonne
+            <input type="text" data-field="label" placeholder="Presse" />
+          </label>
+          <button type="button" class="card-remove" data-action="remove" title="Supprimer la colonne" aria-label="Supprimer">✕</button>
+        </div>
+        <div class="card-body" data-role="card-body">
+          <div class="press-items-list" data-role="press-items-list"></div>
+          <button type="button" class="btn btn--ghost btn--small" data-action="add-item">+ Ajouter un nom</button>
+        </div>
+      </article>
+    </template>
+
+    <template id="press-item-template">
+      <div class="press-item-row" data-role="press-item-row">
+        <div class="card-thumb card-thumb--small" data-role="thumb">
+          <img data-role="thumb-img" alt="" hidden />
+          <span class="card-thumb-empty" data-role="thumb-empty">Photo</span>
+        </div>
+        <input type="text" data-field="name" class="press-item-name" placeholder="Nom (ex. Vanity Teen)" />
+        <button type="button" class="btn btn--ghost btn--small" data-action="pick-image">Choisir une photo</button>
+        <input type="file" accept="image/*" data-field="image-file" hidden />
+        <button type="button" class="card-remove" data-action="remove-item" title="Supprimer" aria-label="Supprimer">✕</button>
+      </div>
     </template>
 
     <script type="module" src="./src/admin/main.js"></script>

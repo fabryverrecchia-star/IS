@@ -3,6 +3,7 @@ import { GalleryApp } from './gallery/GalleryApp.js'
 import { computeGalleryLayout } from './gallery/layout.js'
 import { galleryItems } from './data/galleryData.js'
 import { siteSettings } from './data/siteSettings.js'
+import { pagesData } from './data/pagesData.js'
 
 const app = document.getElementById('app')
 const loader = document.getElementById('loader')
@@ -37,6 +38,52 @@ function applySiteSettings(settings) {
   }
 }
 applySiteSettings(siteSettings)
+
+// `*word*` -> <em>word</em>, everything else escaped first so admin-entered
+// text (see the "Pages" tab in admin.html) can never inject markup.
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function renderInlineText(str) {
+  return escapeHtml(str).replace(/\*(.+?)\*/g, '<em>$1</em>')
+}
+
+// A title's `\n` is a manual line break between lines of the big italic
+// headline (see pagesData.js's header comment).
+function renderTitleHtml(title) {
+  return title
+    .split('\n')
+    .map((line) => renderInlineText(line))
+    .join('<br />')
+}
+
+// Applies the admin-editable About/Studio/Contact/Press copy (see the
+// "Pages" tab in admin.html) over whatever index.html shipped with — the
+// HTML's own text is just a fallback for the very first build, before any
+// edit has ever been exported.
+function applyPagesData(pages) {
+  ;['about', 'studio', 'contact'].forEach((key) => {
+    const page = pages[key]
+    if (!page) return
+    const root = document.getElementById(`info-${key}`)
+    if (!root) return
+    const titleEl = root.querySelector('.info-page-title')
+    const bodyEl = root.querySelector('.info-page-body')
+    if (titleEl) titleEl.innerHTML = renderTitleHtml(page.title)
+    if (bodyEl) {
+      bodyEl.querySelectorAll('p').forEach((p) => p.remove())
+      page.body.forEach((paragraph) => {
+        const p = document.createElement('p')
+        p.innerHTML = renderInlineText(paragraph)
+        bodyEl.appendChild(p)
+      })
+    }
+  })
+  const pressTitleEl = document.querySelector('#info-press .info-page-title')
+  if (pressTitleEl && pages.press) pressTitleEl.innerHTML = renderTitleHtml(pages.press.title)
+}
+applyPagesData(pagesData)
 
 // Small preview tiles piled tightly around screen center (not scattered to
 // the edges) — each gets a small random offset/angle from the middle plus a
