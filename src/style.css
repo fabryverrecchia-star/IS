@@ -485,12 +485,19 @@ body.fulltext-active .fulltext-view {
 .press-columns {
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(56px, 8vw, 140px);
+  gap: clamp(32px, 5vw, 72px);
   margin-top: clamp(8px, 1.5vw, 16px);
 }
 
+/* flex: 1 1 ... + min-width: 0 so a column shrinks and wraps its own long
+   names onto multiple lines instead of staying at its widest item's
+   unwrapped width and forcing the next column onto a new row (flex
+   items default to min-width: auto, i.e. never narrower than their
+   content demands, unless told otherwise). */
 .press-column {
   display: flex;
+  flex: 1 1 200px;
+  min-width: 0;
   flex-direction: column;
   gap: 10px;
 }
@@ -1316,12 +1323,12 @@ body.info-page-open {
 }
 
 .info-page-inner {
-  max-width: 880px;
-  padding: clamp(100px, 14vw, 160px) clamp(300px, 24vw, 400px) clamp(80px, 10vw, 140px) clamp(20px, 6vw, 64px);
+  max-width: 1120px;
+  padding: clamp(100px, 14vw, 160px) clamp(260px, 22vw, 360px) clamp(80px, 10vw, 140px) clamp(20px, 6vw, 64px);
 }
 
 .info-page-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Noto Serif', Georgia, serif;
   font-style: italic;
   font-weight: 500;
   font-size: clamp(34px, 5vw, 64px);
@@ -1331,7 +1338,7 @@ body.info-page-open {
 }
 
 .info-page-body p {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Noto Serif', Georgia, serif;
   font-size: clamp(18px, 2vw, 25px);
   line-height: 1.55;
   color: var(--fg);
