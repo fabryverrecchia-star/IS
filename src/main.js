@@ -22,27 +22,19 @@ function applySiteSettings(settings) {
   document.getElementById('footer-copyright').textContent = settings.footerCopyright
   document.getElementById('footer-edition').textContent = settings.footerEdition
 
-  // Contact info page (see index.html's #info-contact) — Instagram/Are.na
-  // only show up there once a real URL exists, rather than the footer's
-  // always-visible-with-a-dead-href fallback.
-  document.getElementById('info-contact-email').href = `mailto:${settings.contactEmail}`
-  document.getElementById('info-contact-email').textContent = settings.contactEmail
-  const infoInstagram = document.getElementById('info-contact-instagram')
+  // Shared fixed panel shown on every info page (see index.html's
+  // #info-contacts / .info-contacts CSS) — Instagram/Are.na entries only
+  // show up once a real URL exists, same as the old per-page links did.
+  document.getElementById('info-contacts-email').href = `mailto:${settings.contactEmail}`
+  document.getElementById('info-contacts-email').textContent = settings.contactEmail
   if (settings.instagramUrl) {
-    infoInstagram.href = settings.instagramUrl
-    infoInstagram.hidden = false
+    document.getElementById('info-contacts-instagram').href = settings.instagramUrl
+    document.getElementById('info-contacts-instagram-entry').hidden = false
   }
-  const infoArena = document.getElementById('info-contact-arena')
   if (settings.arenaUrl) {
-    infoArena.href = settings.arenaUrl
-    infoArena.hidden = false
+    document.getElementById('info-contacts-arena').href = settings.arenaUrl
+    document.getElementById('info-contacts-arena-entry').hidden = false
   }
-
-  // Press page's scroll-revealed contact email (see .press-contact) —
-  // same source of truth as the footer/Contact page links above.
-  const pressEmail = document.getElementById('press-contact-email')
-  pressEmail.href = `mailto:${settings.contactEmail}`
-  pressEmail.textContent = settings.contactEmail
 }
 applySiteSettings(siteSettings)
 

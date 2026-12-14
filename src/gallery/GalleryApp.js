@@ -59,23 +59,7 @@ export class GalleryApp {
     this.pressColumnsEl = document.getElementById('press-columns')
     this.pressPreview = document.getElementById('press-preview')
     this.pressPreviewImg = document.getElementById('press-preview-img')
-    this.pressContact = document.getElementById('press-contact')
     this._buildPressColumns()
-
-    // Reveals the contact email once scrolled to within the Press page's
-    // own scroll container (the info-page itself, not the window — see
-    // .info-page's overflow-y: auto) rather than showing it up front, so
-    // scrolling through the page is what surfaces it.
-    this._pressContactObserver = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          this.pressContact.classList.add('is-revealed')
-          this._pressContactObserver.disconnect()
-        }
-      },
-      { root: document.getElementById('info-press'), threshold: 0.6 }
-    )
-    this._pressContactObserver.observe(this.pressContact)
 
     this.viewportWidth = window.innerWidth
     this.viewportHeight = window.innerHeight
@@ -919,7 +903,6 @@ export class GalleryApp {
     this.pressColumnsEl.removeEventListener('pointerover', this._onPressOver)
     this.pressColumnsEl.removeEventListener('pointerleave', this._onPressLeave)
     this.pressColumnsEl.removeEventListener('pointermove', this._onPressMove)
-    this._pressContactObserver.disconnect()
     this.siteNav.removeEventListener('click', this._onInfoNavClick)
     this.infoCloseButtons.forEach((btn) => btn.removeEventListener('click', this._onInfoCloseClick))
     this.detailView.dispose()

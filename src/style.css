@@ -525,43 +525,6 @@ body.fulltext-active .fulltext-view {
   color: var(--accent);
 }
 
-.press-contact {
-  margin-top: clamp(64px, 10vw, 120px);
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.press-contact.is-revealed {
-  opacity: 1;
-  transform: none;
-}
-
-.press-contact-label {
-  display: block;
-  margin-bottom: 10px;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-}
-
-.press-contact-email {
-  display: block;
-  font-size: clamp(24px, 3.2vw, 44px);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--fg);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.press-contact-email:hover {
-  color: var(--accent);
-  border-color: currentColor;
-}
-
 .press-preview {
   display: block;
   position: fixed;
@@ -1295,12 +1258,16 @@ body.project-page-open {
 
 /* --- info pages (About / Studio / Contact / Press, opened from the
    header nav — see GalleryApp._bindInfoPages) ---
-   Simple static content overlays: a title and a column of body text, no
-   WebGL hero or hand-off. Sits above the gallery canvas but below
-   .site-header (z-index 5) deliberately — unlike .project-page, the
-   header nav stays usable while one of these is open, so switching
-   straight from About to Contact doesn't need a close-then-reopen
-   round trip. .info-page-inner's top padding clears the header. */
+   One big editorial text column, left-aligned, that scrolls on its own —
+   italic serif headline, roman serif body (see .info-page-title /
+   .info-page-body). Sits above the gallery canvas but below .site-header
+   (z-index 5) deliberately — unlike .project-page, the header nav stays
+   usable while one of these is open, so switching straight from About to
+   Contact doesn't need a close-then-reopen round trip.
+   What's actually fixed isn't a per-page title — it's the single shared
+   #info-contacts panel (below) sitting at top-right across all four
+   pages, while every page's own .info-page-inner scrolls underneath it;
+   .info-page-inner reserves padding-right so its text never runs under it. */
 .info-page {
   position: fixed;
   inset: 0;
@@ -1349,49 +1316,118 @@ body.info-page-open {
 }
 
 .info-page-inner {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: clamp(100px, 14vw, 160px) clamp(20px, 6vw, 64px) clamp(80px, 10vw, 140px);
+  max-width: 880px;
+  padding: clamp(100px, 14vw, 160px) clamp(300px, 24vw, 400px) clamp(80px, 10vw, 140px) clamp(20px, 6vw, 64px);
 }
 
 .info-page-title {
-  font-size: clamp(32px, 5vw, 56px);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
   font-weight: 500;
+  font-size: clamp(34px, 5vw, 64px);
+  line-height: 1.12;
   letter-spacing: -0.01em;
-  margin: 0 0 clamp(32px, 5vw, 56px);
+  margin: 0 0 clamp(40px, 6vw, 72px);
 }
 
 .info-page-body p {
-  font-size: 16px;
-  line-height: 1.65;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(18px, 2vw, 25px);
+  line-height: 1.55;
   color: var(--fg);
-  margin: 0 0 1.4em;
+  margin: 0 0 1.1em;
+}
+
+.info-page-body p em {
+  font-style: italic;
 }
 
 .info-page-body p:last-child {
   margin-bottom: 0;
 }
 
-.info-page-contact-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  margin-top: clamp(28px, 4vw, 44px);
+/* Narrow viewports: no room to reserve for the fixed panel beside the
+   text, so it drops to a slim bar pinned along the bottom instead (see
+   .info-contacts' own max-width: 760px override) and the text column
+   gets its full width back. */
+@media (max-width: 760px) {
+  .info-page-inner {
+    padding-right: clamp(20px, 6vw, 64px);
+    padding-bottom: clamp(140px, 24vw, 200px);
+  }
 }
 
-.info-page-contact-links a {
-  font-size: 13px;
-  letter-spacing: 0.08em;
+/* --- shared contacts panel (see index.html's #info-contacts) ---
+   Identical on every info page, fixed at top-right while that page's own
+   .info-page-inner scrolls underneath — content is exactly what's set in
+   the back office (siteSettings.js / admin.html: email, optionally
+   Instagram and Are.na), never invented here. Visible via
+   body.info-page-open rather than per-page, since it's the same panel
+   everywhere. */
+.info-contacts {
+  position: fixed;
+  top: clamp(100px, 14vw, 160px);
+  right: clamp(20px, 6vw, 64px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3vw, 32px);
+  width: clamp(200px, 20vw, 260px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+body.info-page-open .info-contacts {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.info-contact-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info-contact-entry[hidden] {
+  display: none;
+}
+
+.info-contact-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.info-contact-value {
+  font-size: 15px;
+  letter-spacing: 0.01em;
   color: var(--fg);
   text-decoration: none;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 2px;
-  transition: color 0.2s ease;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.info-page-contact-links a:hover {
+.info-contact-value:hover {
   color: var(--accent);
+  border-color: currentColor;
+}
+
+@media (max-width: 760px) {
+  .info-contacts {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: auto;
+    gap: clamp(20px, 6vw, 32px);
+    padding: 16px clamp(20px, 6vw, 64px);
+    background: var(--bg);
+    border-top: 1px solid var(--divider);
+  }
 }
 
 /* --- journal detail (click-through panel, see JournalView.openDetail) ---

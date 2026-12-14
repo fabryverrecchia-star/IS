@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -50,23 +50,30 @@
          column of body text, in the same fixed-overlay pattern as
          .project-page/.journal-detail. Placeholder copy, written to match
          the site's tone — meant to be replaced with Ismael's own text. -->
+    <!-- Every info page (About / Studio / Contact / Press) is just a big
+         editorial text column, left-aligned, that scrolls on its own
+         (.info-page-inner) — the close link + page title sit at its top so
+         they scroll away with the rest, on purpose: the thing that's
+         actually fixed is the single shared #info-contacts panel below,
+         not a per-page title. See .info-page-title/.info-page-body for the
+         italic-headline / roman-body serif treatment. -->
     <div class="info-page" id="info-about" aria-hidden="true">
       <div class="info-page-inner">
         <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
-        <h2 class="info-page-title">About</h2>
+        <h2 class="info-page-title">Ismael Nebchi est photographe.<br />Ismael Nebchi est image.</h2>
         <div class="info-page-body">
           <p>
-            Ismael Nebchi est photographe, basé à Paris. Son travail se construit entre mode, portrait
-            et image de marque, avec une attention particulière portée à la lumière, au cadrage et au
-            détail qui fait tenir une image.
+            Basé à Paris, son travail se construit entre <em>mode</em>, <em>portrait</em> et <em>image de
+            marque</em>, avec une attention particulière portée à la lumière, au cadrage et au détail qui
+            fait tenir une image.
           </p>
           <p>
             Il collabore avec des maisons, des magazines et des marques pour des campagnes, des
             éditoriaux et des projets sur mesure, du concept à la livraison finale.
           </p>
           <p>
-            Chaque commande est abordée comme un sujet à part entière — une direction artistique
-            propre, pensée avec le client plutôt qu'appliquée telle quelle.
+            Chaque commande est abordée comme un sujet à part entière — une direction artistique propre,
+            pensée avec le client plutôt qu'appliquée telle quelle.
           </p>
         </div>
       </div>
@@ -75,16 +82,17 @@
     <div class="info-page" id="info-studio" aria-hidden="true">
       <div class="info-page-inner">
         <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
-        <h2 class="info-page-title">Studio</h2>
+        <h2 class="info-page-title">Le studio est un terrain d’essai.<br />Pas seulement de production.</h2>
         <div class="info-page-body">
           <p>
             Le studio accompagne les marques et les maisons sur l'ensemble d'un projet image :
-            direction artistique, production, prise de vue (studio ou extérieur), post-production.
+            <em>direction artistique</em>, production, prise de vue (studio ou extérieur),
+            post-production.
           </p>
           <p>
-            Chaque collaboration démarre par un brief partagé — univers, références, contraintes —
-            pour construire une direction claire avant la prise de vue. Suivent le repérage ou
-            l'installation studio, le shooting, puis la sélection et le traitement des images.
+            Chaque collaboration démarre par un brief partagé — univers, références, contraintes — pour
+            construire une direction claire avant la prise de vue. Suivent le repérage ou l'installation
+            studio, le shooting, puis la sélection et le traitement des images.
           </p>
           <p>
             Disponible pour des missions ponctuelles comme pour des collaborations suivies dans la
@@ -97,17 +105,12 @@
     <div class="info-page" id="info-contact" aria-hidden="true">
       <div class="info-page-inner">
         <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
-        <h2 class="info-page-title">Contact</h2>
+        <h2 class="info-page-title">Parlons de votre prochain<br />projet.</h2>
         <div class="info-page-body">
           <p>
-            Pour toute demande de collaboration, de booking ou simplement pour échanger sur un
-            projet, le plus simple est d'écrire directement.
+            Pour toute demande de <em>collaboration</em>, de <em>booking</em> ou simplement pour échanger
+            sur un projet, le plus simple est d'écrire directement — les coordonnées sont à droite.
           </p>
-          <div class="info-page-contact-links">
-            <a href="mailto:hello@ismaelnebchi.com" id="info-contact-email">hello@ismaelnebchi.com</a>
-            <a href="#app" id="info-contact-instagram" target="_blank" rel="noopener" hidden>Instagram</a>
-            <a href="#app" id="info-contact-arena" target="_blank" rel="noopener" hidden>Are.na</a>
-          </div>
         </div>
       </div>
     </div>
@@ -115,23 +118,39 @@
     <!-- Editorial press/clients listing — two left-aligned columns built
          at runtime (see GalleryApp._buildPressColumns / pressData.js),
          each name hovering to a floating cover preview (#press-preview
-         below, same technique as #fulltext-preview). Kept deliberately
-         plain above the fold (just the back link + title); the contact
-         email only reveals once scrolled to (see .press-contact). -->
+         below, same technique as #fulltext-preview). Scrolls with the rest
+         of the page, same as every other info page. -->
     <div class="info-page" id="info-press" aria-hidden="true">
       <div class="info-page-inner">
         <button class="info-page-close" type="button" aria-label="Fermer">← Selected Works</button>
-        <h2 class="info-page-title">Press</h2>
+        <h2 class="info-page-title">Presse &amp; clients.</h2>
         <div class="press-columns" id="press-columns"></div>
-        <div class="press-contact" id="press-contact">
-          <span class="press-contact-label">Presse &amp; collaborations</span>
-          <a class="press-contact-email" id="press-contact-email" href="mailto:hello@ismaelnebchi.com">hello@ismaelnebchi.com</a>
-        </div>
       </div>
     </div>
 
     <div class="press-preview" id="press-preview" aria-hidden="true">
       <img class="press-preview-img" id="press-preview-img" alt="" />
+    </div>
+
+    <!-- Shared fixed panel, same content on every info page (see
+         applySiteSettings) — stays put at top-right while the page's own
+         .info-page-inner scrolls underneath it; visible via
+         body.info-page-open (see GalleryApp._openInfoPage). Content is
+         exactly what's set in the back office (siteSettings.js /
+         admin.html), nothing invented here. -->
+    <div class="info-contacts" id="info-contacts" aria-hidden="true">
+      <div class="info-contact-entry">
+        <span class="info-contact-label">Contact</span>
+        <a class="info-contact-value" id="info-contacts-email" href="mailto:hello@ismaelnebchi.com">hello@ismaelnebchi.com</a>
+      </div>
+      <div class="info-contact-entry" id="info-contacts-instagram-entry" hidden>
+        <span class="info-contact-label">Instagram</span>
+        <a class="info-contact-value" id="info-contacts-instagram" href="#app" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="info-contact-entry" id="info-contacts-arena-entry" hidden>
+        <span class="info-contact-label">Are.na</span>
+        <a class="info-contact-value" id="info-contacts-arena" href="#app" target="_blank" rel="noopener">Are.na</a>
+      </div>
     </div>
 
     <div class="fulltext-preview" id="fulltext-preview" aria-hidden="true">
