@@ -77,9 +77,9 @@ body {
   top: 0;
   left: 0;
   max-width: 60vw;
-  font-size: 12px;
+  font-size: 15px;
   letter-spacing: 0.01em;
-  color: var(--fg-dim);
+  color: var(--fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
