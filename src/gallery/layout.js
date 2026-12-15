@@ -43,7 +43,12 @@ export function computeGalleryLayout(items, viewportWidth, viewportHeight) {
   // rhythm rather than matching the page margin 1:1.
   const sideMargin = viewportWidth >= 820 ? viewportWidth * 0.07 : 24
   const gutter = viewportWidth >= 820 ? viewportWidth * 0.022 : 10
-  const rowGap = gutter
+  // Taller than the column gutter on purpose, with a floor regardless of
+  // viewport width — each tile's title sits in this gap (see
+  // GalleryApp._updateTileLabels' TILE_LABEL_OFFSET_Y), and the gutter
+  // alone isn't tall enough to fit it without the title crowding or
+  // overlapping the next row's photo.
+  const rowGap = Math.max(gutter * 1.4, 60)
 
   const usableWidth = viewportWidth - sideMargin * 2 - gutter * (columns - 1)
   const columnWidth = usableWidth / columns

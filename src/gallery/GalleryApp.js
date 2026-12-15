@@ -20,7 +20,7 @@ const VIDEO_PLAY_MARGIN = 260 // px beyond viewport edges to start/stop playback
 const MODE_REVEAL_MAX_STAGGER = 0.3 // s, matches the cap in _animateTilesReveal
 const MODE_REVEAL_DURATION = 0.6 // s, matches Tile's _modeRevealDuration
 const MODE_TRANSITION_MS = (MODE_REVEAL_MAX_STAGGER + MODE_REVEAL_DURATION) * 1000
-const TILE_LABEL_OFFSET_Y = 14 // px below the tile's projected bottom edge
+const TILE_LABEL_OFFSET_Y = 20 // px below the tile's projected bottom edge
 const MODE_RECEDE_Z = 420 // world units the grid pulls back on the switch into full-text
 const MODE_RECEDE_SCALE = 0.26 // extra shrink at full recede, on top of the pull-back
 // Tiles themselves wipe out over ~100-150ms (see Tile._modeRevealDuration
